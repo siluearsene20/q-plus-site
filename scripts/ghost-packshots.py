@@ -18,8 +18,13 @@ ROOT = "/home/user/qplus/public"
 SESSION = new_session("u2net_cloth_seg")
 # nom -> axe vertical (x de la patte) et zone à reconstruire par symétrie
 CFG = {
-    "polo-noir": {"mirror_from": 690},
-    "polo-vert": {"fade": (0.955, 0.975)},  # ourlet abîmé par le détourage : on le retire
+    "polo-noir": {"mirror_from": 690, "neck": {
+        "L": (374, 400), "R": (554, 420),
+        "poly": [(370, 396), (440, 390), (520, 398), (560, 418), (548, 448), (522, 482), (506, 516), (490, 500), (450, 464), (410, 432), (384, 416)]}},
+    "polo-vert": {"neck": {
+        "L": (424, 412), "R": (620, 406),
+        "poly": [(420, 408), (500, 392), (580, 388), (624, 402), (602, 440), (562, 470), (543, 484), (520, 470), (470, 446), (438, 426)]},
+        "fade": (0.955, 0.975)},  # ourlet abîmé par le détourage : on le retire
     # les mains croisées cachent le bas : on garde le buste, fondu vers le noir
     # neck : contour de l'encolure (pointes du col, fond du V), relevé à la main sur la photo
     "chemise-rayee": {"fade": (0.42, 0.58), "neck": {
@@ -36,7 +41,51 @@ def largest(m):
     sizes = ndi.sum(m, lab, range(1, n + 1))
     return lab == (1 + int(np.argmax(sizes)))
 
-def manual_neck(out, m, cloth, nk):
+def fabric_texture(out, cloth, H, W, size=96):
+    """Échantillon de la vraie maille du vêtement (zone unie du torse), répété en miroir."""
+    L = out.astype(np.float32).mean(axis=2)
+    er = ndi.binary_erosion(cloth, iterations=size // 2)
+    ys, xs = np.nonzero(er)
+    best, bp = 1e9, None
+    rng = np.random.default_rng(1)
+    for k in rng.choice(len(ys), size=min(400, len(ys)), replace=False):
+        y, x = ys[k], xs[k]
+        p = L[y - size // 2:y + size // 2, x - size // 2:x + size // 2]
+        if p.shape != (size, size): continue
+        score = p.std() + abs(p.mean() - np.median(L[cloth])) * 0.5
+        if score < best: best, bp = score, (y, x)
+    y, x = bp
+    patch = out[y - size // 2:y + size // 2, x - size // 2:x + size // 2].astype(np.float32)
+    patch = patch / np.maximum(patch.reshape(-1, 3).mean(0), 1)
+    tile = np.concatenate([patch, patch[:, ::-1]], 1)
+    tile = np.concatenate([tile, tile[::-1]], 0)
+    reps = (H // tile.shape[0] + 1, W // tile.shape[1] + 1, 1)
+    return np.tile(tile, reps)[:H, :W]
+
+def shade_neck(out, cloth, R, base):
+    """Intérieur du col en vraie matière : bande du dos du col éclairée, puis profondeur dégradée (jamais un aplat noir)."""
+    H, W = R.shape
+    tex = fabric_texture(out, cloth, H, W)
+    f = np.zeros((H, W), np.float32)
+    cols = np.nonzero(R.any(axis=0))[0]
+    span = max(8, np.ptp(np.nonzero(R)[0]))
+    bt = max(6, int(span * 0.22))
+    for x in cols:
+        yy = np.nonzero(R[:, x])[0]
+        top = yy.min()
+        d = yy - top
+        band = np.where(d < 2, 0.95, 0.82 - 0.18 * d / bt)
+        deep = 0.2 + 0.38 * np.exp(-(d - bt) / (span * 0.35))
+        f[yy, x] = np.where(d < bt, band, deep)
+    f = cv2.GaussianBlur(f, (0, 0), 1.6)
+    # ombre portée par le col avant sur l'intérieur
+    edge = cv2.GaussianBlur((cloth & ~R).astype(np.float32), (0, 0), 6)
+    f *= (1 - 0.35 * edge)
+    lift = 1.0 if base.mean() > 60 else 1.6  # tissu noir : on garde la maille lisible
+    col = base[None, None, :] * tex * (f[..., None] * lift)
+    out[R] = np.clip(col[R], 0, 255).astype(np.uint8)
+
+def manual_neck(out, m, cloth, nk, skin=None):
     """Encolure relevée à la main : intérieur sombre + dos du col visible."""
     base = np.median(out[cloth], axis=0)
     H, W = m.shape
@@ -44,7 +93,17 @@ def manual_neck(out, m, cloth, nk):
     cv2.fillPoly(P, [np.array(nk["poly"], np.int32)], 1)
     P = P.astype(bool)
     dist = np.linalg.norm(out.astype(np.float32) - base[None, None, :], axis=2)
+    (lx0, ly0), (rx0, ry0) = nk["L"], nk["R"]
+    half0 = np.hypot(rx0 - lx0, ry0 - ly0) / 2
+    arc = [(lx0 + (rx0 - lx0) * t, ly0 + (ry0 - ly0) * t - half0 * 0.2 * np.sin(np.pi * t)) for t in np.linspace(0, 1, 13)]
+    pts = np.array(nk["poly"] + [(int(x), int(y)) for x, y in arc], np.int32)
+    hull = np.zeros((H, W), np.uint8)
+    cv2.fillPoly(hull, [cv2.convexHull(pts)], 1)
+    P = P | (hull.astype(bool) & ~cloth)
     inner = P & ~(cloth & (dist < 55))
+    if skin is not None:
+        near = cv2.dilate(hull, np.ones((31, 31), np.uint8)).astype(bool)
+        inner |= skin & near & ~(cloth & (dist < 40))
     inner = ndi.binary_opening(inner, iterations=1)
     (lx, ly), (rx, ry) = nk["L"], nk["R"]
     cx, cy = (lx + rx) / 2, (ly + ry) / 2
@@ -52,19 +111,35 @@ def manual_neck(out, m, cloth, nk):
     half = np.hypot(rx - lx, ry - ly) / 2
     back = np.zeros((H, W), np.uint8)
     # dos du col : demi-anneau au-dessus de la ligne des pointes
-    cv2.ellipse(back, (int(cx), int(cy)), (int(half), int(half * 0.34)), ang, 180, 360, 1, -1)
+    cv2.ellipse(back, (int(cx), int(cy)), (int(half), int(half * 0.2)), ang, 180, 360, 1, -1)
     hole = np.zeros((H, W), np.uint8)
     cv2.ellipse(hole, (int(cx), int(cy + half * 0.06)), (int(half * 0.88), int(half * 0.22)), ang, 180, 360, 1, -1)
     back = back.astype(bool) & ~cloth
     hole = hole.astype(bool)
     yy = np.arange(H)[:, None] * np.ones((1, W))
-    t = np.clip((yy - (cy - half * 0.34)) / (half * 1.6), 0, 1)[..., None]
+    t = np.clip((yy - (cy - half * 0.2)) / (half * 1.6), 0, 1)[..., None]
     col_in = base * 0.14
     col_back = base * 0.72
     paint_in = (inner | (back & hole))
-    out[back & ~hole] = np.clip(col_back * (1 - 0.25 * t[back & ~hole]), 0, 255).astype(np.uint8)
-    out[paint_in] = np.clip(col_in * (0.7 + 0.6 * t[paint_in]), 0, 255).astype(np.uint8)
-    return m | back | inner
+    R = (back | inner) & ~(cloth & ~P & ~back)
+    R |= hull.astype(bool) & ~cloth
+    near_h = cv2.dilate(hull, np.ones((15, 15), np.uint8)).astype(bool)
+    R |= ndi.binary_fill_holes(m | R) & ~m & near_h
+    shade_neck(out, cloth, R, base)
+    # tout ce qui dépasse au-dessus du contour de l'encolure (cou, ombre) est retiré
+    hb = hull.astype(bool) | back
+    cols = np.nonzero(hb.any(axis=0))[0]
+    top = np.full(W, H)
+    for x in cols:
+        top[x] = np.nonzero(hb[:, x])[0].min()
+    Y = np.arange(H)[:, None]
+    above = (Y < top[None, :]) & ~cloth
+    m2 = (m | R) & ~above
+    # fines fentes transparentes le long du col : bouchées par diffusion des pixels voisins
+    gap = cv2.morphologyEx(m2.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((31, 31), np.uint8)).astype(bool) & ~m2 & cv2.dilate(hull, np.ones((41, 41), np.uint8)).astype(bool)
+    if gap.any():
+        out[:] = cv2.inpaint(out, gap.astype(np.uint8), 5, cv2.INPAINT_TELEA)
+    return m2 | gap
 
 def process(name, cfg):
     img = Image.open(f"{ROOT}/shoot/{name}.jpg").convert("RGB")
@@ -118,7 +193,7 @@ def process(name, cfg):
         out = (out * (1 - hb * 0.6) + blur * hb * 0.6).astype(np.uint8)
     m = full
     if "neck" in cfg:
-        m = manual_neck(out, m, cloth, cfg["neck"])
+        m = manual_neck(out, m, cloth, cfg["neck"], skin_all)
     else:
         # intérieur du col (effet mannequin invisible) : ellipse sombre entre les pointes du col
         ys, xs = np.nonzero(m)
@@ -130,13 +205,18 @@ def process(name, cfg):
         yl = tl; xl = int(np.nonzero(m[tl, :axis])[0].mean())
         yr = tr; xr = axis + int(np.nonzero(m[tr, axis:])[0].mean())
         cx = (xl + xr) // 2; rxe = max(20, (xr - xl) // 2)
-        rye = int(rxe * 0.36); cy = min(yl, yr) + int(rye * 1.15)
+        rye = int(rxe * 0.24); cy = min(yl, yr) + int(rye * 1.7)
         base = np.median(out[m], axis=0)
         E = np.zeros(m.shape, np.uint8)
         cv2.ellipse(E, (cx, cy), (rxe, rye), 0, 0, 360, 1, -1)
         I = np.zeros(m.shape, np.uint8)
         cv2.ellipse(I, (cx, cy + int(rye * 0.35)), (int(rxe * 0.86), int(rye * 0.7)), 0, 0, 360, 1, -1)
         E = E.astype(bool); I = I.astype(bool)
+        # la fermeture morphologique a « bouché » l'encolure en dôme : on retire tout ce qui
+        # n'est pas du tissu au-dessus du dos du col
+        Y = np.arange(m.shape[0])[:, None]; X = np.arange(m.shape[1])[None, :]
+        dome = m & ~cloth & (Y < cy - rye) & (np.abs(X - cx) < rxe * 1.3)
+        m = m & ~dome
         under = (E | ndi.binary_fill_holes(m | E)) & ~m
         under &= (np.arange(m.shape[0])[:, None] < cy + rxe * 1.6)
         yy = (np.arange(m.shape[0])[:, None] - (cy - rye)) / max(1, 2 * rye)
@@ -153,7 +233,7 @@ def process(name, cfg):
         neck_skin = ndi.binary_closing(neck_skin, iterations=3) & box
         under |= neck_skin
         fill = np.where((I | neck_skin)[..., None], col_in[None, None, :] * np.ones_like(sh), col_back[None, None, :] * sh)
-        out[under] = fill[under].astype(np.uint8)
+        shade_neck(out, cloth, under, base)
         m = m | under
     a = cv2.GaussianBlur(m.astype(np.float32), (0, 0), 1.1)
     if "fade" in cfg:
@@ -260,3 +340,47 @@ def stage_all():
 
 if __name__ == "__main__":
     stage_all()
+
+
+# ---------------------------------------------------------------------------
+# 3. Livrables : A fond blanc 4:5, B PNG transparent, C campagne fond noir
+#    2000 px de haut. Les photos sources font 1280 px : agrandissement Lanczos,
+#    pas de détail ajouté.
+# ---------------------------------------------------------------------------
+def deliverables(dest):
+    import os
+    Wd, Hd = 1600, 2000
+    for sub in ("A-fond-blanc", "B-transparent", "C-campagne-noir"):
+        os.makedirs(f"{dest}/{sub}", exist_ok=True)
+    for n in CFG:
+        g = Image.open(f"{ROOT}/ghost/{n}.webp").convert("RGBA")
+        s = min(Hd * 0.8 / g.height, Wd * 0.8 / g.width)
+        g = g.resize((int(g.width * s), int(g.height * s)), Image.LANCZOS)
+        x0, y0 = (Wd - g.width) // 2, (Hd - g.height) // 2
+        # B : transparent, détouré au plus près
+        g.save(f"{dest}/B-transparent/q-plus-{n}.png", optimize=True)
+        a = np.zeros((Hd, Wd), np.float32)
+        a[y0:y0 + g.height, x0:x0 + g.width] = np.array(g)[..., 3] / 255
+        fg = np.zeros((Hd, Wd, 3), np.float32)
+        fg[y0:y0 + g.height, x0:x0 + g.width] = np.array(g)[..., :3]
+        # A : blanc pur, ombre de contact discrète
+        sh = cv2.GaussianBlur(a, (0, 0), 40); sh = np.roll(sh, 30, axis=0)
+        bg = np.full((Hd, Wd, 3), 255, np.float32) * (1 - 0.18 * sh)[..., None]
+        outA = bg * (1 - a[..., None]) + fg * a[..., None]
+        Image.fromarray(np.clip(outA, 0, 255).astype(np.uint8)).save(f"{dest}/A-fond-blanc/q-plus-{n}.jpg", quality=94)
+        # C : noir/graphite, lumière de contour dorée
+        yy, xx = np.mgrid[0:Hd, 0:Wd].astype(np.float32)
+        r = np.hypot((xx - Wd / 2) / Wd, (yy - Hd * 0.45) / Hd)
+        v = np.clip(1 - r * 1.6, 0, 1) ** 1.6
+        bg = np.stack([12 + 30 * v, 12 + 27 * v, 12 + 23 * v], -1)
+        bg *= (1 - 0.5 * sh)[..., None]
+        edge = np.clip(a - cv2.GaussianBlur(a, (0, 0), 9), 0, 1)
+        fgc = fg + edge[..., None] * np.array([201, 164, 92]) * 0.45
+        outC = bg * (1 - a[..., None]) + fgc * a[..., None]
+        Image.fromarray(np.clip(outC, 0, 255).astype(np.uint8)).save(f"{dest}/C-campagne-noir/q-plus-{n}.jpg", quality=94)
+    print("livrables :", dest)
+
+if __name__ == "__main__":
+    import sys
+    if len(sys.argv) > 1:
+        deliverables(sys.argv[1])
