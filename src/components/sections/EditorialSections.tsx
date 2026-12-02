@@ -29,7 +29,7 @@ export function CollectionShowcase() {
                   className="object-cover object-top transition-transform duration-[1400ms] ease-[var(--ease-couture)] group-hover:scale-[1.04]"
                 />
                 <span className="label absolute left-5 top-5 text-champagne/80">{c.index}</span>
-                {c.coverIsRender && <span className="label absolute bottom-5 right-5 text-ivory/60">Rendu 3D · photos à venir</span>}
+                {c.coverIsRender && <span className="label absolute bottom-5 right-5 text-ivory/60">Photos à venir</span>}
               </div>
               <div className="flex items-end justify-between gap-6 px-[var(--gutter)] py-8 md:px-8">
                 <div>

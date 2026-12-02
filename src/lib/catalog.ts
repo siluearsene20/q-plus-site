@@ -37,9 +37,8 @@ export interface Collection {
   slug: CollectionSlug;
   title: string;
   index: string;
-  kind: "polo" | "shirt" | "knit"; // modèle 3D associé
-  cover: Photo; // photo du shooting, ou rendu 3D provisoire si aucune photo
-  coverIsRender?: boolean;
+  cover: Photo; // photo du shooting (ou label brodé si aucune photo)
+  coverIsRender?: boolean; // true : pas encore de photo de la pièce
   intent: string; // intention éditoriale (pas une caractéristique produit)
   /** détails visibles sur les photos du shooting */
   details: string[];
@@ -55,12 +54,23 @@ export const shoot = {
   chemiseTurquoise: { src: asset("/shoot/chemise-turquoise.webp"), alt: "Homme portant la chemise Q+ col mao turquoise" },
 } satisfies Record<string, Photo>;
 
+/**
+ * Versions « studio sur fond noir » des mêmes photos : sujet détouré
+ * automatiquement (rembg, modèle isnet-general-use), fond dégradé, contre-jour doré.
+ * Ce ne sont PAS des rendus 3D : ce sont les photos du shooting retouchées.
+ */
+export const studio = {
+  poloNoir: { src: asset("/shoot/studio-polo-noir.webp"), alt: "Le polo Q+ noir porté, sur fond noir de studio" },
+  poloVert: { src: asset("/shoot/studio-polo-vert.webp"), alt: "Le polo Q+ vert forêt porté, sur fond noir de studio" },
+  chemiseRayee: { src: asset("/shoot/studio-chemise-rayee.webp"), alt: "La chemise Q+ col mao rayée bleu et blanc, sur fond noir de studio" },
+  chemiseTurquoise: { src: asset("/shoot/studio-chemise-turquoise.webp"), alt: "La chemise Q+ col mao turquoise, sur fond noir de studio" },
+} satisfies Record<string, Photo>;
+
 export const collections: Collection[] = [
   {
     slug: "polos",
     title: "Polos",
     index: "01",
-    kind: "polo",
     cover: shoot.poloNoir,
     intent: "Le classique du smart casual, signé d'un Q+ brodé or.",
     details: ["Maille piquée", "Patte trois boutons", "Q+ brodé or côté cœur", "Noir · Vert forêt"],
@@ -70,7 +80,6 @@ export const collections: Collection[] = [
     slug: "chemises",
     title: "Chemises",
     index: "02",
-    kind: "shirt",
     cover: shoot.chemiseRayee,
     intent: "Le col mao, la ligne nette, la précision d'une coupe.",
     details: ["Col mao", "Manches longues, poignets boutonnés", "Poche poitrine (modèle rayé)", "Rayé bleu et blanc · Turquoise"],
@@ -80,8 +89,7 @@ export const collections: Collection[] = [
     slug: "tricots",
     title: "Tricots",
     index: "03",
-    kind: "knit",
-    cover: { src: asset("/renders/knit.webp"), alt: "Rendu 3D provisoire d'un tricot Q+" },
+    cover: { src: asset("/brand/label.webp"), alt: "Le label brodé Q+ que portera le tricot" },
     coverIsRender: true,
     intent: "La matière en premier : maille, relief et souplesse. Signé du même Q+ brodé.",
     details: ["Q+ brodé, comme sur les polos"],

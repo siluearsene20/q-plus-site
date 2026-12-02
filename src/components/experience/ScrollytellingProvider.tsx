@@ -10,7 +10,7 @@ gsap.registerPlugin(ScrollTrigger);
 export type ExperienceMode = "pending" | "full" | "lite" | "static";
 
 interface Capabilities {
-  /** full : desktop WebGL ; lite : mobile/peu de ressources ; static : sans WebGL ou mouvement réduit */
+  /** full : desktop ; lite : mobile/peu de ressources (séquences plus courtes) ; static : mouvement réduit */
   mode: ExperienceMode;
   reducedMotion: boolean;
   webgl: boolean;
@@ -39,7 +39,7 @@ export function ScrollytellingProvider({ children }: { children: ReactNode }) {
     const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
     const small = window.matchMedia("(max-width: 820px)").matches;
     const weak = (nav.deviceMemory ?? 8) <= 4 || (navigator.hardwareConcurrency ?? 8) <= 4 || !!nav.connection?.saveData;
-    const mode: ExperienceMode = !webgl || reducedMotion ? "static" : small || weak ? "lite" : "full";
+    const mode: ExperienceMode = reducedMotion ? "static" : small || weak ? "lite" : "full";
     setCaps({ mode, reducedMotion, webgl });
     document.documentElement.dataset.experience = mode;
   }, []);

@@ -229,3 +229,11 @@ html:not([data-experience="static"]) [data-beat] {
 [data-experience="static"] [data-chapter] > div {
   padding: 6rem var(--gutter);
 }
+[data-experience="static"] .stage-frame {
+  position: relative !important;
+  inset: auto !important;
+  translate: none !important;
+  height: auto !important;
+  width: min(90vw, 520px) !important;
+  margin: 0 auto 2rem;
+}

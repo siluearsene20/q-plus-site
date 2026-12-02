@@ -1,7 +1,6 @@
 import { CinematicVideoHero } from "@/components/video/CinematicVideoHero";
 import { StoryChapters } from "@/components/sections/StoryChapters";
 import { CollectionShowcase, DiscoverSection, HouseSection, LookbookSection } from "@/components/sections/EditorialSections";
-import { ExperienceStage } from "@/components/experience/ExperienceStage";
 import { QLink as Link } from "@/components/layout/QLink";
 
 export default function Home() {
@@ -14,7 +13,6 @@ export default function Home() {
       >
         Aller directement aux collections
       </Link>
-      <ExperienceStage />
       <CinematicVideoHero />
       <StoryChapters />
       <LookbookSection />

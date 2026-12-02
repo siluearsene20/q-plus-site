@@ -1,5 +1,5 @@
 /**
- * État narratif partagé entre le DOM (GSAP ScrollTrigger) et la scène WebGL.
+ * État narratif partagé entre le DOM (GSAP ScrollTrigger) et les scènes photo.
  * Objet mutable volontairement : il est écrit à chaque événement de scroll
  * et lu à chaque frame, sans provoquer de rendu React.
  */

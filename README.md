@@ -1,6 +1,6 @@
 # Q+ — Elevate your style
 
-Site de la maison Q+ (polos, chemises, tricots) : film d'ouverture, récit en scrollytelling piloté par le défilement, vêtements en 3D temps réel, lookbook du shooting et pages collections avec vue 360°.
+Site de la maison Q+ (polos, chemises, tricots) : film d'ouverture, récit en scrollytelling piloté par le défilement à partir des vraies photos du shooting, lookbook et pages collections.
 
 ## Lancer le site
 
@@ -20,20 +20,20 @@ Déploiement conseillé : Vercel (zéro configuration pour Next.js). Définir `N
 
 ## Stack
 
-Next.js 15 (App Router) · React 19 · TypeScript strict · Tailwind CSS 4 · Three.js / React Three Fiber / Drei · GSAP ScrollTrigger · Lenis · FFmpeg (vidéos) · Playwright et Lighthouse (contrôle qualité).
+Next.js 15 (App Router) · React 19 · TypeScript strict · Tailwind CSS 4 · GSAP ScrollTrigger · Lenis · FFmpeg (vidéos) · Playwright et Lighthouse (contrôle qualité).
 
 ## Le récit de la page d'accueil
 
 | # | Chapitre | Ce qui se passe au défilement |
 |---|---|---|
 | 01 | La signature | Film plein écran : triptyque du shooting séparé par des filets dorés, puis le Q+ brodé. Le cadre se resserre au scroll. |
-| 02 | Entrer | Fondu vers la scène 3D ; la lumière révèle le polo. |
-| 03 | Le polo | Rotation et caméra pilotées par le scroll : col, patte trois boutons, Q+ brodé côté cœur, dos. |
-| 04 | Les détails | Plan macro sur la maille piquée, lumière rasante qui balaie la matière. |
-| 05 | La chemise | Transition par une ligne de lumière dorée (le filet du label) qui remplace le polo par la chemise col mao rayée ; col, poignet, poche poitrine. |
-| 06 | Le tricot | Plongée macro dans la chemise, bascule sur la maille, encolure, Q+ brodé, bords-côtes. |
-| 07 | Le mouvement | Les trois pièces réunies, le tissu ondule avec le scroll. |
-| 08 | Mode × technologie | Le patron numérique (filaire doré) et des cotes de coupe dessinées au scroll. |
+| 02 | Entrer | Le polo noir sort du noir, en version « studio ». |
+| 03 | Le polo | Une caméra pilotée par le scroll cadre la vraie photo : col, patte trois boutons, Q+ brodé, puis fondu vers le vert forêt. |
+| 04 | Les détails | Gros plan réel sur le col mao rayé, balayé par une lumière rasante. |
+| 05 | La chemise | Une ligne de lumière dorée (le filet du label) révèle la chemise rayée ; col, poche poitrine, poignet ; puis la turquoise. |
+| 06 | Le tricot | Pas encore de photo : gros plan sur le Q+ brodé qu'il portera, mention « bientôt ». |
+| 07 | Le mouvement | Triptyque de photos en parallaxe, séparé par des filets dorés. |
+| 08 | Mode × technologie | Cotes de patronage tracées au scroll sur la vraie chemise. |
 | — | Le vestiaire | Lookbook éditorial des 5 photos du shooting. |
 | 09 | Les collections | Trois colonnes séparées par des filets dorés, accès direct aux catalogues. |
 | 10 | La maison | Uniquement les faits confirmés : pièces, style, fondateur issu des TIC. |
@@ -45,23 +45,16 @@ Tout est réversible : remonter fait rejouer l'histoire à l'envers. Aucun bloca
 
 ```
 src/
-  app/                      pages (accueil, collections, collections/[slug], studio, sitemap, robots)
+  app/                      pages (accueil, collections, collections/[slug], sitemap, robots)
   components/
     experience/             moteur narratif
       ScrollytellingProvider  détection des capacités (full / lite / static) + Lenis
       NarrativeSection        séquence épinglée, progression 0→1, beats texte et tracés SVG
-      story.ts                état partagé DOM ↔ WebGL (sans re-rendu React)
-      ExperienceStage         montage différé du canvas + ErrorBoundary
+      PhotoStage              « caméra » sur photo : zooms et cadrages par keyframes, fondu,
+                              ligne de lumière dorée, lumière rasante — piloté par le scroll
+      ParallaxTriptych        trois photos en parallaxe
     video/CinematicVideoHero  film d'ouverture, pause accessible, version portrait
-    three/                  moteur 3D
-      SceneCanvas             canvas WebGL unique et persistant, rendu suspendu hors écran
-      SceneManager            « réalisateur » : caméra, lumières, transitions par keyframes
-      GarmentModel            vêtement complet (corps, col, patte, boutons, poignets, poche, logo)
-      garmentGeometry         patrons 2D → géométrie gonflée, drapé
-      FabricMaterial          tissu PBR (sheen), mouvement du tissu et révélation dorée en shader
-      fabricTextures          normal maps procédurales (piqué, popeline, jersey, côtes) et rayures
-      styles.ts               coloris issus du shooting
-    shop/                   ProductViewer360, ProductGrid (filtres), état vide
+    shop/                   ProductGrid (filtres), état vide
     sections/               chapitres et sections éditoriales
   lib/
     brand.ts                faits de marque confirmés (rien d'autre)
@@ -70,12 +63,13 @@ scripts/
   render-hero.sh            film du label brodé (FFmpeg)
   render-hero-shoot.sh      film d'ouverture à partir du shooting (FFmpeg)
   build-preview.mjs         export statique autonome
+  studio-packshots.py       visuels « studio sur fond noir » à partir des détourages
 ```
 
 Modes d'expérience :
-- **full** : desktop, 3D haute définition.
-- **lite** : mobile ou appareil modeste (mémoire ≤ 4 Go, ≤ 4 cœurs, économie de données) : géométries allégées, DPR réduit, séquences plus courtes.
-- **static** : sans WebGL ou avec `prefers-reduced-motion` : récit en flux normal, photos du shooting à la place de la 3D, film non lu automatiquement. Testable avec `?webgl=off` ou `?motion=reduce`.
+- **full** : desktop.
+- **lite** : mobile ou appareil modeste : séquences plus courtes.
+- **static** : `prefers-reduced-motion` : récit en flux normal, photos fixes, film non lu automatiquement. Testable avec `?motion=reduce`.
 
 ## Ajouter les produits
 
@@ -87,22 +81,29 @@ Lighthouse 12.8, `next build` + `next start` en local, page d'accueil. Rapports 
 
 | Profil | Performance | Accessibilité | Bonnes pratiques | SEO | LCP | CLS | TBT |
 |---|---|---|---|---|---|---|---|
-| Mobile (Moto G simulé, 4G lente, CPU ×4) | 93 | 100 | 100 | 100 | 3,0 s | 0 | 110 ms |
-| Desktop | 100 | 100 | 100 | 100 | 0,7 s | 0 | 10 ms |
+| Mobile (Moto G simulé, 4G lente, CPU ×4) | 95 | 100 | 100 | 100 | 0,8 s | 0 | 260 ms |
+| Desktop | 100 | 100 | 100 | 100 | 0,2 s | 0 | 10 ms |
 
-Objectif LCP ≤ 2,5 s atteint sur desktop, **pas encore sur mobile simulé (3,0 s)** : l'élément LCP est le texte de la bannière, qui attend les polices. Le FPS de la 3D n'a pas été mesuré : le conteneur de test n'a pas de GPU (rendu logiciel SwiftShader). L'INP n'est pas mesurable par Lighthouse en laboratoire.
+Trois passes mobiles : performance 88 à 98 selon la passe (TBT 170 à 480 ms) ; le tableau donne la passe médiane. L'INP n'est pas mesurable par Lighthouse en laboratoire. Les fluidités réelles (FPS) restent à vérifier sur de vrais téléphones.
+
+## Pourquoi il n'y a plus de vêtements 3D
+
+Une première version modélisait les vêtements en code (Three.js). Le rendu était trop géométrique (« carré ») pour une marque premium. Un rendu 3D crédible demande Blender (simulation textile), CLO 3D ou Marvelous Designer, qui ne sont pas disponibles dans l'environnement de travail. Ces modèles ont donc été retirés : le récit utilise désormais les vraies photos du shooting, animées au scroll.
+
+Les visuels « studio sur fond noir » (`public/shoot/studio-*.webp`) sont les photos du shooting dont le sujet a été détouré automatiquement (rembg, modèle isnet-general-use), posé sur un fond dégradé avec un léger contre-jour doré. Ce sont des retouches photo, pas des rendus 3D. Script : `scripts/studio-packshots.py`.
+
+Pour aller vers de vrais visuels « ghost mannequin » ou des modèles 3D photoréalistes : faire photographier les pièces sur mannequin invisible (packshot studio), ou confier la modélisation à un artiste 3D (CLO 3D / Marvelous Designer → GLB). Le composant `PhotoStage` accepte n'importe quelle image : il suffit de remplacer les fichiers.
 
 ## Outils réellement utilisés
 
-- Disponibles et utilisés : Node, Next.js, Three.js, GSAP, FFmpeg, Playwright, Lighthouse.
-- **Non disponibles** dans l'environnement de travail : Blender, Blender MCP, CLO 3D, Marvelous Designer. Il n'y a donc ni fichier `.blend` ni GLB : les vêtements sont modélisés en code (Three.js), à partir de patrons simplifiés.
+- Disponibles et utilisés : Node, Next.js, GSAP, FFmpeg, Python + rembg (détourage), Playwright, Lighthouse.
+- **Non disponibles** : Blender, Blender MCP, CLO 3D, Marvelous Designer. Aucun fichier `.blend` ni GLB n'est livré.
 
 ## Limites connues
 
-- Les modèles 3D sont **provisoires** : silhouettes « sur mannequin invisible », sans simulation textile réelle. Pour un rendu photoréaliste, il faudra des scans ou une modélisation Blender / CLO 3D des pièces, exportés en GLB (le composant `GarmentModel` est prévu pour être remplacé).
-- Le col du polo est une bande simplifiée (pas encore les pointes de col rabattues).
-- Les coloris 3D sont estimés à l'œil sur les photos.
+- Les photos d'origine font 1024 × 1280 px (compression WhatsApp) : les zooms restent volontairement modérés. Les fichiers originaux de l'appareil photo donneraient des gros plans plus nets.
+- Le détourage automatique peut laisser un léger liseré sur les contours.
 - Aucun produit, prix ni taille : les pages collections affichent un état « bientôt » et le lookbook.
-- Le tricot n'a pas de photo : il est montré en 3D (avec le Q+ brodé, selon l'indication du fondateur).
-- Le benchmark détaillé des cinq sites de référence (Jacquemus, Saint Laurent, Loro Piana, Apple, Jacob & Co) n'a pas été mené en navigation réelle dans cette première passe ; aucune note comparative n'a donc été produite.
+- Le tricot n'a pas de photo.
+- Le benchmark détaillé des cinq sites de référence n'a pas été mené en navigation réelle ; aucune note comparative n'a été produite.
 - Le film d'ouverture est un montage (mouvements de caméra et fondus) des photos du shooting, pas une vidéo tournée.

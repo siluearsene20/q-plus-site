@@ -5,7 +5,6 @@ import { notFound } from "next/navigation";
 import { collections, getCollection, getProducts } from "@/lib/catalog";
 import { ProductGrid } from "@/components/shop/ProductGrid";
 import { CollectionEmptyState } from "@/components/shop/CollectionEmptyState";
-import { ProductViewer360 } from "@/components/shop/ProductViewer360";
 import { brand } from "@/lib/brand";
 
 type Params = { params: Promise<{ slug: string }> };
@@ -65,10 +64,9 @@ export default async function CollectionPage({ params }: Params) {
         </div>
         <div className="relative aspect-[4/5] md:aspect-auto md:min-h-[80vh]">
           <Image src={c.cover.src} alt={c.cover.alt} fill priority sizes="(min-width:768px) 50vw, 100vw" className="object-cover object-top" />
-          {c.coverIsRender && <span className="label absolute bottom-5 right-5 text-ivory/60">Rendu 3D · photos à venir</span>}
+          {c.coverIsRender && <span className="label absolute bottom-5 right-5 text-ivory/60">Photos à venir</span>}
         </div>
       </header>
-      <ProductViewer360 kind={c.kind} title={c.title} />
       {c.lookbook.length > 1 && (
         <section aria-label={`Lookbook ${c.title}`} className={`grid gap-px bg-gold/40 ${c.lookbook.length === 2 ? "md:grid-cols-2" : "md:grid-cols-3"}`}>
           {c.lookbook.map((p) => (
