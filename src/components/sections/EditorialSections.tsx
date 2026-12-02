@@ -4,13 +4,13 @@ import { collections, shoot } from "@/lib/catalog";
 import { brand } from "@/lib/brand";
 import { asset } from "@/lib/asset";
 
-/** Chapitre 09 — Les collections : trois colonnes séparées par des filets dorés. */
+/** Chapitre 10 — Les collections : trois colonnes séparées par des filets dorés. */
 export function CollectionShowcase() {
   return (
     <section aria-labelledby="collections-title" className="relative z-10 bg-ivory text-ink">
       <div className="px-[var(--gutter)] pb-10 pt-28 md:pt-36">
         <div className="grid gap-8 md:grid-cols-12">
-          <p className="label text-bronze md:col-span-3">09 — Les collections</p>
+          <p className="label text-bronze md:col-span-3">10 — Les collections</p>
           <h2 id="collections-title" className="display text-[clamp(2.8rem,7vw,6.5rem)] md:col-span-9">
             Trois pièces, <em className="text-bronze">une même exigence</em>.
           </h2>
@@ -86,7 +86,7 @@ export function LookbookSection() {
   );
 }
 
-/** Chapitre 10 — La maison. Uniquement des informations confirmées. */
+/** Chapitre 11 — La maison. Uniquement des informations confirmées. */
 export function HouseSection() {
   return (
     <section id="maison" aria-labelledby="house-title" className="relative z-10 overflow-hidden bg-noir">
@@ -101,7 +101,7 @@ export function HouseSection() {
           />
         </div>
         <div className="flex flex-col justify-center md:col-span-6 md:col-start-7">
-          <p className="label text-gold">10 — La maison</p>
+          <p className="label text-gold">11 — La maison</p>
           <h2 id="house-title" className="display mt-6 text-[clamp(2.8rem,6vw,5.5rem)]">
             Elevate <em className="text-champagne">your style</em>
           </h2>
@@ -128,12 +128,12 @@ export function HouseSection() {
   );
 }
 
-/** Chapitre 11 — Vers la boutique. */
+/** Chapitre 12 — Vers la boutique. */
 export function DiscoverSection() {
   return (
     <section aria-labelledby="discover-title" className="relative z-10 bg-linen text-ink">
       <div className="mx-auto flex max-w-5xl flex-col items-center px-[var(--gutter)] py-28 text-center md:py-36">
-        <p className="label text-bronze">11 — Votre style</p>
+        <p className="label text-bronze">12 — Votre style</p>
         <h2 id="discover-title" className="display mt-6 text-[clamp(2.8rem,7vw,6rem)]">
           Trouvez <em className="text-bronze">votre pièce</em>.
         </h2>

@@ -11,6 +11,7 @@ export const CHAPTERS = [
   "knit",
   "movement",
   "tech",
+  "wardrobe",
 ] as const;
 
 export type ChapterId = (typeof CHAPTERS)[number];

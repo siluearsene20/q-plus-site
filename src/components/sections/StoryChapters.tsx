@@ -2,7 +2,7 @@ import { NarrativeSection } from "../experience/NarrativeSection";
 import { Beat, ChapterMark } from "../experience/Beat";
 import { PhotoStage, type Frame } from "../experience/PhotoStage";
 import { ParallaxTriptych } from "../experience/ParallaxTriptych";
-import { shoot, studio } from "@/lib/catalog";
+import { ghost, shoot, simulations, studio } from "@/lib/catalog";
 
 /**
  * Le récit de la page d'accueil, entièrement construit sur les VRAIES photos
@@ -62,6 +62,23 @@ const TECH: Frame[] = [
   { at: 1, shot: 0, s: 1, x: 50, y: 50 },
 ];
 
+const WARDROBE: Frame[] = [
+  { at: 0, shot: 0, s: 1.08, x: 50, y: 45 },
+  { at: 0.12, shot: 0, s: 1, x: 50, y: 50 },
+  { at: 0.2, shot: 1, s: 1, x: 50, y: 50, via: "fade" },
+  { at: 0.3, shot: 1, s: 1.04, x: 50, y: 48 },
+  { at: 0.38, shot: 2, s: 1, x: 50, y: 50, via: "line" },
+  { at: 0.5, shot: 2, s: 1.04, x: 50, y: 46 },
+  { at: 0.58, shot: 3, s: 1, x: 50, y: 50, via: "fade" },
+  { at: 0.68, shot: 3, s: 1.04, x: 50, y: 46 },
+  { at: 0.75, shot: 4, s: 1, x: 50, y: 50, via: "fade" },
+  { at: 0.8, shot: 4, s: 1, x: 50, y: 50 },
+  { at: 0.86, shot: 5, s: 1, x: 50, y: 50, via: "fade" },
+  { at: 0.9, shot: 5, s: 1, x: 50, y: 50 },
+  { at: 0.96, shot: 6, s: 1, x: 50, y: 50, via: "fade" },
+  { at: 1, shot: 6, s: 1, x: 50, y: 50 },
+];
+
 const label = { src: "/brand/label.webp", alt: "Le label tissé Q+ : Q+ brodé or sur fond noir" };
 
 export function StoryChapters() {
@@ -71,7 +88,7 @@ export function StoryChapters() {
       <NarrativeSection id="enter" label="Chapitre 02 — Entrer dans l'expérience" length={160} liteLength={130}>
         <PhotoStage
           className={frame}
-          shots={[studio.poloNoir]}
+          shots={[ghost.poloNoir]}
           frames={[
             { at: 0, shot: 0, s: 1.15, x: 50, y: 42 },
             { at: 1, shot: 0, s: 1, x: 50, y: 50 },
@@ -206,6 +223,49 @@ export function StoryChapters() {
             univers, la maison retient une exigence : la précision. Ici, la technologie ne se montre pas. Elle sert
             le vêtement.
           </p>
+        </Beat>
+      </NarrativeSection>
+
+      {/* 09 — Les pièces, sans mannequin, puis les teintes simulées */}
+      <NarrativeSection id="wardrobe" label="Chapitre 09 — Les pièces, sans mannequin" length={520} liteLength={380}>
+        <PhotoStage
+          className={frame}
+          shots={[
+            ghost.poloNoir,
+            ghost.poloVert,
+            ghost.chemiseRayee,
+            ghost.chemiseTurquoise,
+            simulations.poloMarine,
+            simulations.poloBordeaux,
+            simulations.poloIvoire,
+          ]}
+          frames={WARDROBE}
+          light={[0.02, 0.2]}
+        />
+        <Beat at={[0, 0.17]} className={text}>
+          <ChapterMark n="09" title="Sans mannequin" />
+          <h2 className={title}>La pièce, seule</h2>
+          <p className={body}>Le volume, le tombé, la broderie. Rien d&apos;autre que la pièce.</p>
+        </Beat>
+        <Beat at={[0.19, 0.35]} className={text}>
+          <p className="label text-gold">Le polo</p>
+          <p className={lede}>Noir profond. Vert forêt.</p>
+        </Beat>
+        <Beat at={[0.37, 0.55]} className={text}>
+          <p className="label text-gold">La chemise col mao</p>
+          <p className={lede}>Rayée bleu et blanc.</p>
+        </Beat>
+        <Beat at={[0.57, 0.72]} className={text}>
+          <p className="label text-gold">La chemise col mao</p>
+          <p className={lede}>Turquoise.</p>
+        </Beat>
+        <Beat at={[0.74, 1]} className={text}>
+          <p className="label text-gold">Et demain ?</p>
+          <p className={lede}>Votre couleur.</p>
+          <p className="mt-4 text-xs text-ivory/60">Marine, bordeaux, ivoire : teintes simulées numériquement, hors collection.</p>
+          <a href="#atelier-couleur" className="link-couture label mt-6 inline-block text-champagne">
+            Essayer l&apos;atelier couleur
+          </a>
         </Beat>
       </NarrativeSection>
     </div>

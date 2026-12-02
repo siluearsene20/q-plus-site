@@ -6,6 +6,7 @@ import { collections, getCollection, getProducts } from "@/lib/catalog";
 import { ProductGrid } from "@/components/shop/ProductGrid";
 import { CollectionEmptyState } from "@/components/shop/CollectionEmptyState";
 import { brand } from "@/lib/brand";
+import { ColorStudio } from "@/components/shop/ColorStudio";
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -67,6 +68,19 @@ export default async function CollectionPage({ params }: Params) {
           {c.coverIsRender && <span className="label absolute bottom-5 right-5 text-ivory/60">Photos à venir</span>}
         </div>
       </header>
+      {c.packshots.length > 0 && (
+        <section aria-labelledby="pieces-title" className="bg-noir px-[var(--gutter)] pb-20 pt-16 text-ivory">
+          <h2 id="pieces-title" className="label text-gold">Les pièces, sans mannequin</h2>
+          <div className="mt-8 grid gap-px bg-gold/40 sm:grid-cols-2">
+            {c.packshots.map((p) => (
+              <figure key={p.src} className="relative aspect-[4/5] bg-noir">
+                <Image src={p.src} alt={p.alt} fill sizes="(min-width:640px) 50vw, 100vw" className="object-cover" />
+              </figure>
+            ))}
+          </div>
+        </section>
+      )}
+      {c.slug === "polos" && <ColorStudio />}
       {c.lookbook.length > 1 && (
         <section aria-label={`Lookbook ${c.title}`} className={`grid gap-px bg-gold/40 ${c.lookbook.length === 2 ? "md:grid-cols-2" : "md:grid-cols-3"}`}>
           {c.lookbook.map((p) => (

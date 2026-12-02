@@ -34,10 +34,12 @@ Next.js 15 (App Router) · React 19 · TypeScript strict · Tailwind CSS 4 · GS
 | 06 | Le tricot | Pas encore de photo : gros plan sur le Q+ brodé qu'il portera, mention « bientôt ». |
 | 07 | Le mouvement | Triptyque de photos en parallaxe, séparé par des filets dorés. |
 | 08 | Mode × technologie | Cotes de patronage tracées au scroll sur la vraie chemise. |
+| 09 | Sans mannequin | Les pièces seules sur fond noir défilent (polo noir, vert forêt, chemises), puis trois teintes simulées. |
+| — | L'atelier couleur | Le vrai polo reteinté dans le navigateur : 2 coloris réels, 7 teintes simulées, couleur sur mesure, couleur de la broderie. |
 | — | Le vestiaire | Lookbook éditorial des 5 photos du shooting. |
-| 09 | Les collections | Trois colonnes séparées par des filets dorés, accès direct aux catalogues. |
-| 10 | La maison | Uniquement les faits confirmés : pièces, style, fondateur issu des TIC. |
-| 11 | Votre style | Retour vers la boutique. |
+| 10 | Les collections | Trois colonnes séparées par des filets dorés, accès direct aux catalogues. |
+| 11 | La maison | Uniquement les faits confirmés : pièces, style, fondateur issu des TIC. |
+| 12 | Votre style | Retour vers la boutique. |
 
 Tout est réversible : remonter fait rejouer l'histoire à l'envers. Aucun blocage du scroll (sections `position: sticky`, pas de hijacking). Un lien d'évitement mène directement aux collections.
 
@@ -54,7 +56,7 @@ src/
                               ligne de lumière dorée, lumière rasante — piloté par le scroll
       ParallaxTriptych        trois photos en parallaxe
     video/CinematicVideoHero  film d'ouverture, pause accessible, version portrait
-    shop/                   ProductGrid (filtres), état vide
+    shop/                   ColorStudio (atelier couleur), ProductGrid (filtres), état vide
     sections/               chapitres et sections éditoriales
   lib/
     brand.ts                faits de marque confirmés (rien d'autre)
@@ -63,6 +65,7 @@ scripts/
   render-hero.sh            film du label brodé (FFmpeg)
   render-hero-shoot.sh      film d'ouverture à partir du shooting (FFmpeg)
   build-preview.mjs         export statique autonome
+  ghost-packshots.py        vêtements sans mannequin + teintes simulées
   studio-packshots.py       visuels « studio sur fond noir » à partir des détourages
 ```
 
@@ -91,6 +94,8 @@ Trois passes mobiles : performance 88 à 98 selon la passe (TBT 170 à 480 ms) ;
 Une première version modélisait les vêtements en code (Three.js). Le rendu était trop géométrique (« carré ») pour une marque premium. Un rendu 3D crédible demande Blender (simulation textile), CLO 3D ou Marvelous Designer, qui ne sont pas disponibles dans l'environnement de travail. Ces modèles ont donc été retirés : le récit utilise désormais les vraies photos du shooting, animées au scroll.
 
 Les visuels « studio sur fond noir » (`public/shoot/studio-*.webp`) sont les photos du shooting dont le sujet a été détouré automatiquement (rembg, modèle isnet-general-use), posé sur un fond dégradé avec un léger contre-jour doré. Ce sont des retouches photo, pas des rendus 3D. Script : `scripts/studio-packshots.py`.
+
+Les vêtements **sans mannequin** (`public/ghost/`) sont extraits des mêmes photos par `scripts/ghost-packshots.py` : segmentation des vêtements (rembg, modèle u2net_cloth_seg), suppression de la peau, côté du polo noir caché par le bras reconstruit par symétrie, intérieur du col dessiné pour l'effet « mannequin invisible » (contour relevé à la main pour les chemises), puis mise en scène sur fond noir. Les chemises sont présentées en buste, fondues vers le noir : les mains croisées du mannequin cachaient le bas. Les teintes marine, bordeaux, ivoire, etc. sont des **simulations** calculées à partir du polo vert forêt ; le site les signale toujours comme telles.
 
 Pour aller vers de vrais visuels « ghost mannequin » ou des modèles 3D photoréalistes : faire photographier les pièces sur mannequin invisible (packshot studio), ou confier la modélisation à un artiste 3D (CLO 3D / Marvelous Designer → GLB). Le composant `PhotoStage` accepte n'importe quelle image : il suffit de remplacer les fichiers.
 

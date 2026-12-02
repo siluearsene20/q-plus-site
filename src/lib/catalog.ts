@@ -42,6 +42,8 @@ export interface Collection {
   intent: string; // intention éditoriale (pas une caractéristique produit)
   /** détails visibles sur les photos du shooting */
   details: string[];
+  /** le vêtement seul, sans mannequin */
+  packshots: Photo[];
   lookbook: Photo[];
 }
 
@@ -66,6 +68,30 @@ export const studio = {
   chemiseTurquoise: { src: asset("/shoot/studio-chemise-turquoise.webp"), alt: "La chemise Q+ col mao turquoise, sur fond noir de studio" },
 } satisfies Record<string, Photo>;
 
+/**
+ * Les vêtements SEULS, sans mannequin (présentation « mannequin invisible »),
+ * extraits des photos du shooting : segmentation des vêtements (rembg,
+ * u2net_cloth_seg), retouches et mise en scène sur fond noir.
+ * Script : scripts/ghost-packshots.py. Ce sont des retouches photo, pas de la 3D.
+ * Les chemises sont présentées en buste : les mains du mannequin cachaient le bas.
+ */
+export const ghost = {
+  poloNoir: { src: asset("/ghost/studio-polo-noir.webp"), alt: "Le polo Q+ noir seul, sans mannequin, Q+ brodé or côté cœur" },
+  poloVert: { src: asset("/ghost/studio-polo-vert.webp"), alt: "Le polo Q+ vert forêt seul, sans mannequin, Q+ brodé or côté cœur" },
+  chemiseRayee: { src: asset("/ghost/studio-chemise-rayee.webp"), alt: "La chemise Q+ col mao rayée bleu et blanc seule, sans mannequin" },
+  chemiseTurquoise: { src: asset("/ghost/studio-chemise-turquoise.webp"), alt: "La chemise Q+ col mao turquoise seule, sans mannequin" },
+} satisfies Record<string, Photo>;
+
+/**
+ * Teintes SIMULÉES à partir du polo vert forêt (même formule que le configurateur).
+ * Ce ne sont pas des coloris de la collection : toujours les présenter comme des simulations.
+ */
+export const simulations = {
+  poloMarine: { src: asset("/ghost/studio-polo-marine-simulation.webp"), alt: "Simulation numérique : le polo Q+ teinté bleu marine" },
+  poloBordeaux: { src: asset("/ghost/studio-polo-bordeaux-simulation.webp"), alt: "Simulation numérique : le polo Q+ teinté bordeaux" },
+  poloIvoire: { src: asset("/ghost/studio-polo-ivoire-simulation.webp"), alt: "Simulation numérique : le polo Q+ teinté ivoire" },
+} satisfies Record<string, Photo>;
+
 export const collections: Collection[] = [
   {
     slug: "polos",
@@ -74,6 +100,7 @@ export const collections: Collection[] = [
     cover: shoot.poloNoir,
     intent: "Le classique du smart casual, signé d'un Q+ brodé or.",
     details: ["Maille piquée", "Patte trois boutons", "Q+ brodé or côté cœur", "Noir · Vert forêt"],
+    packshots: [ghost.poloNoir, ghost.poloVert],
     lookbook: [shoot.poloNoir, shoot.poloVert],
   },
   {
@@ -83,6 +110,7 @@ export const collections: Collection[] = [
     cover: shoot.chemiseRayee,
     intent: "Le col mao, la ligne nette, la précision d'une coupe.",
     details: ["Col mao", "Manches longues, poignets boutonnés", "Poche poitrine (modèle rayé)", "Rayé bleu et blanc · Turquoise"],
+    packshots: [ghost.chemiseRayee, ghost.chemiseTurquoise],
     lookbook: [shoot.chemiseRayee, shoot.chemiseRayeeCol, shoot.chemiseTurquoise],
   },
   {
@@ -93,6 +121,7 @@ export const collections: Collection[] = [
     coverIsRender: true,
     intent: "La matière en premier : maille, relief et souplesse. Signé du même Q+ brodé.",
     details: ["Q+ brodé, comme sur les polos"],
+    packshots: [],
     lookbook: [],
   },
 ];
