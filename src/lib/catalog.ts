@@ -76,20 +76,31 @@ export const studio = {
  * Les chemises sont présentées en buste : les mains du mannequin cachaient le bas.
  */
 export const ghost = {
-  poloNoir: { src: asset("/ghost/studio-polo-noir.webp"), alt: "Le polo Q+ noir seul, sans mannequin, Q+ brodé or côté cœur" },
-  poloVert: { src: asset("/ghost/studio-polo-vert.webp"), alt: "Le polo Q+ vert forêt seul, sans mannequin, Q+ brodé or côté cœur" },
   chemiseRayee: { src: asset("/ghost/studio-chemise-rayee.webp"), alt: "La chemise Q+ col mao rayée bleu et blanc seule, sans mannequin" },
   chemiseTurquoise: { src: asset("/ghost/studio-chemise-turquoise.webp"), alt: "La chemise Q+ col mao turquoise seule, sans mannequin" },
 } satisfies Record<string, Photo>;
 
 /**
- * Teintes SIMULÉES à partir du polo vert forêt (même formule que le configurateur).
+ * Le polo, à partir du visuel de présentation fourni par la marque (polo beige,
+ * devant et dos). Noir et vert forêt sont les coloris de la collection, reportés
+ * sur ce visuel (script : scripts/mockup-polo.py).
+ */
+export const polo = {
+  beige: { src: asset("/mockup/studio-polo-beige-devant.webp"), alt: "Le polo Q+ beige, vu de face, Q+ brodé or côté cœur" },
+  beigeDos: { src: asset("/mockup/studio-polo-beige-dos.webp"), alt: "Le polo Q+ beige, vu de dos" },
+  noir: { src: asset("/mockup/studio-polo-noir-devant.webp"), alt: "Le polo Q+ noir, vu de face, Q+ brodé or côté cœur" },
+  noirDos: { src: asset("/mockup/studio-polo-noir-dos.webp"), alt: "Le polo Q+ noir, vu de dos" },
+  vert: { src: asset("/mockup/studio-polo-vert-devant.webp"), alt: "Le polo Q+ vert forêt, vu de face, Q+ brodé or côté cœur" },
+} satisfies Record<string, Photo>;
+
+/**
+ * Teintes SIMULÉES à partir du visuel du polo (même formule que l'atelier couleur).
  * Ce ne sont pas des coloris de la collection : toujours les présenter comme des simulations.
  */
 export const simulations = {
-  poloMarine: { src: asset("/ghost/studio-polo-marine-simulation.webp"), alt: "Simulation numérique : le polo Q+ teinté bleu marine" },
-  poloBordeaux: { src: asset("/ghost/studio-polo-bordeaux-simulation.webp"), alt: "Simulation numérique : le polo Q+ teinté bordeaux" },
-  poloIvoire: { src: asset("/ghost/studio-polo-ivoire-simulation.webp"), alt: "Simulation numérique : le polo Q+ teinté ivoire" },
+  poloMarine: { src: asset("/mockup/studio-polo-marine-devant-simulation.webp"), alt: "Simulation numérique : le polo Q+ teinté bleu marine" },
+  poloBordeaux: { src: asset("/mockup/studio-polo-bordeaux-devant-simulation.webp"), alt: "Simulation numérique : le polo Q+ teinté bordeaux" },
+  poloIvoire: { src: asset("/mockup/studio-polo-ivoire-devant-simulation.webp"), alt: "Simulation numérique : le polo Q+ teinté ivoire" },
 } satisfies Record<string, Photo>;
 
 export const collections: Collection[] = [
@@ -99,8 +110,8 @@ export const collections: Collection[] = [
     index: "01",
     cover: shoot.poloNoir,
     intent: "Le classique du smart casual, signé d'un Q+ brodé or.",
-    details: ["Maille piquée", "Patte trois boutons", "Q+ brodé or côté cœur", "Noir · Vert forêt"],
-    packshots: [ghost.poloNoir, ghost.poloVert],
+    details: ["Maille piquée", "Patte trois boutons", "Q+ brodé or côté cœur", "Noir · Vert forêt · Beige"],
+    packshots: [polo.noir, polo.noirDos, polo.vert, polo.beige],
     lookbook: [shoot.poloNoir, shoot.poloVert],
   },
   {

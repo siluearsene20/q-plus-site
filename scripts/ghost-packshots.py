@@ -18,13 +18,7 @@ ROOT = "/home/user/qplus/public"
 SESSION = new_session("u2net_cloth_seg")
 # nom -> axe vertical (x de la patte) et zone à reconstruire par symétrie
 CFG = {
-    "polo-noir": {"mirror_from": 690, "neck": {
-        "L": (374, 400), "R": (554, 420),
-        "poly": [(370, 396), (440, 390), (520, 398), (560, 418), (548, 448), (522, 482), (506, 516), (490, 500), (450, 464), (410, 432), (384, 416)]}},
-    "polo-vert": {"neck": {
-        "L": (424, 412), "R": (620, 406),
-        "poly": [(420, 408), (500, 392), (580, 388), (624, 402), (602, 440), (562, 470), (543, 484), (520, 470), (470, 446), (438, 426)]},
-        "fade": (0.955, 0.975)},  # ourlet abîmé par le détourage : on le retire
+    # (les polos viennent désormais du visuel fourni par la marque : scripts/mockup-polo.py)
     # les mains croisées cachent le bas : on garde le buste, fondu vers le noir
     # neck : contour de l'encolure (pointes du col, fond du V), relevé à la main sur la photo
     "chemise-rayee": {"fade": (0.42, 0.58), "neck": {
@@ -337,11 +331,6 @@ def stage_all():
     for n in CFG:
         rgba = np.array(Image.open(f"{ROOT}/ghost/{n}.webp").convert("RGBA"))
         stage(rgba).save(f"{ROOT}/ghost/studio-{n}.webp", quality=88, method=6)
-    vert = np.array(Image.open(f"{ROOT}/ghost/polo-vert.webp").convert("RGBA"))
-    body, logo = polo_masks(vert)
-    Image.fromarray(np.dstack([body, logo, np.zeros_like(body)])).save(f"{ROOT}/ghost/polo-vert-zones.png", optimize=True)
-    for k, hex_ in DEMO.items():
-        stage(recolor(vert, body, logo, hex_)).save(f"{ROOT}/ghost/studio-polo-{k}-simulation.webp", quality=88, method=6)
     print("studio + teintes ok")
 
 if __name__ == "__main__":

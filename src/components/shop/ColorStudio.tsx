@@ -11,11 +11,13 @@ import { asset } from "@/lib/asset";
  * autres teintes sont des SIMULATIONS et sont signalées comme telles.
  */
 
-type Swatch = { name: string; hex: string; real?: "noir" | "vert" };
+type Swatch = { name: string; hex: string; real?: boolean; original?: boolean };
+type Side = "devant" | "dos";
 
 const REAL: Swatch[] = [
-  { name: "Noir", hex: "#141414", real: "noir" },
-  { name: "Vert forêt", hex: "#1f3a2a", real: "vert" },
+  { name: "Noir", hex: "#161616", real: true },
+  { name: "Vert forêt", hex: "#173222", real: true },
+  { name: "Beige", hex: "#cdb79a", real: true, original: true },
 ];
 const SIMULATED: Swatch[] = [
   { name: "Marine", hex: "#1f2a44" },
@@ -56,8 +58,11 @@ function loadImage(src: string) {
   });
 }
 
-async function prepare(): Promise<Source> {
-  const [img, zones] = await Promise.all([loadImage(asset("/ghost/polo-vert.webp")), loadImage(asset("/ghost/polo-vert-zones.png"))]);
+async function prepare(side: Side): Promise<Source> {
+  const [img, zones] = await Promise.all([
+    loadImage(asset(`/mockup/polo-beige-${side}.webp`)),
+    side === "devant" ? loadImage(asset("/mockup/polo-zones.png")) : Promise.resolve(null),
+  ]);
   const w = img.naturalWidth;
   const h = img.naturalHeight;
   const c = document.createElement("canvas");
@@ -67,7 +72,11 @@ async function prepare(): Promise<Source> {
   ctx.drawImage(img, 0, 0);
   const rgba = ctx.getImageData(0, 0, w, h).data;
   ctx.clearRect(0, 0, w, h);
-  ctx.drawImage(zones, 0, 0, w, h);
+  if (zones) ctx.drawImage(zones, 0, 0, w, h);
+  else {
+    ctx.fillStyle = "#ff0000"; // dos : tout le tissu est teintable, pas de broderie
+    ctx.fillRect(0, 0, w, h);
+  }
   const z = ctx.getImageData(0, 0, w, h).data;
   const n = w * h;
   const lum = new Float32Array(n);
@@ -104,7 +113,7 @@ function paint(canvas: HTMLCanvasElement, s: Source, bodyHex: string, threadHex:
       g = g * (1 - w) + hl[1] * w;
       b = b * (1 - w) + hl[2] * w;
     };
-    if (s.body[i] > 0) mix(cb, s.body[i], s.meanBody, 1.7);
+    if (s.body[i] > 0) mix(cb, s.body[i], s.meanBody, 1.5);
     if (ct && s.logo[i] > 0) mix(ct, s.logo[i], s.meanLogo, 1.4);
     d[p] = r * 255;
     d[p + 1] = g * 255;
@@ -116,34 +125,46 @@ function paint(canvas: HTMLCanvasElement, s: Source, bodyHex: string, threadHex:
 
 export function ColorStudio({ id = "atelier-couleur" }: { id?: string }) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const source = useRef<Source | null>(null);
-  const [ready, setReady] = useState(false);
-  const [body, setBody] = useState<Swatch>(REAL[1]);
+  const sources = useRef<Partial<Record<Side, Source>>>({});
+  const [side, setSide] = useState<Side>("devant");
+  const [ready, setReady] = useState<Side | null>(null);
+  const [body, setBody] = useState<Swatch>(REAL[2]);
   const [thread, setThread] = useState<Swatch>(THREADS[0]);
   const pickerId = useId();
-  const showReal = !!body.real && !thread.hex;
-  const simulated = !showReal;
+  const showOriginal = !!body.original && (!thread.hex || side === "dos");
+  const simulated = !body.real;
+  const status = showOriginal
+    ? "Visuel du produit"
+    : simulated
+      ? "Simulation numérique, rendu indicatif"
+      : "Coloris de la collection, rendu sur le visuel";
 
   useEffect(() => {
     let alive = true;
-    prepare()
+    if (sources.current[side]) {
+      setReady(side);
+      return;
+    }
+    setReady(null);
+    prepare(side)
       .then((s) => {
         if (!alive) return;
-        source.current = s;
-        setReady(true);
+        sources.current[side] = s;
+        setReady(side);
       })
       .catch(() => {});
     return () => {
       alive = false;
     };
-  }, []);
+  }, [side]);
 
   useEffect(() => {
-    if (!ready || !canvas.current || !source.current || showReal) return;
-    paint(canvas.current, source.current, body.hex, thread.hex);
-  }, [ready, body, thread, showReal]);
+    const src = sources.current[side];
+    if (ready !== side || !canvas.current || !src || showOriginal) return;
+    paint(canvas.current, src, body.hex, side === "devant" ? thread.hex : "");
+  }, [ready, side, body, thread, showOriginal]);
 
-  const realSrc = body.real === "noir" ? asset("/ghost/polo-noir.webp") : asset("/ghost/polo-vert.webp");
+  const realSrc = asset(`/mockup/polo-beige-${side}.webp`);
 
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="relative z-10 bg-noir text-ivory">
@@ -154,15 +175,31 @@ export function ColorStudio({ id = "atelier-couleur" }: { id?: string }) {
             Votre polo, <em className="text-champagne">votre teinte</em>
           </h2>
           <p className="mt-6 max-w-sm text-sm leading-relaxed text-ivory/70">
-            Le vrai polo, photographié puis détouré. Changez sa couleur et celle de la broderie : la maille, les plis et
-            la lumière restent ceux de la photo.
+            Changez la couleur du polo et celle de la broderie, de face comme de dos : la maille, les plis et la lumière
+            du visuel sont conservés.
           </p>
 
-          <fieldset className="mt-10">
+          <div className="mt-10 flex gap-2" role="group" aria-label="Vue">
+            {(["devant", "dos"] as Side[]).map((v) => (
+              <button
+                key={v}
+                type="button"
+                aria-pressed={side === v}
+                onClick={() => setSide(v)}
+                className={`label border px-4 py-2 capitalize transition-colors ${
+                  side === v ? "border-champagne text-champagne" : "border-ivory/20 text-ivory/70 hover:border-ivory/50"
+                }`}
+              >
+                {v}
+              </button>
+            ))}
+          </div>
+
+          <fieldset className="mt-8">
             <legend className="label text-champagne/80">Coloris de la collection</legend>
             <div className="mt-4 flex flex-wrap gap-3">
               {REAL.map((s) => (
-                <SwatchButton key={s.name} s={s} active={body.name === s.name && !!body.real} onClick={() => setBody(s)} />
+                <SwatchButton key={s.name} s={s} active={body.name === s.name} onClick={() => setBody(s)} />
               ))}
             </div>
           </fieldset>
@@ -211,25 +248,25 @@ export function ColorStudio({ id = "atelier-couleur" }: { id?: string }) {
             className="relative grid aspect-[4/5] place-items-center overflow-hidden"
             style={{ background: "radial-gradient(ellipse at 50% 42%, #2a2724 0%, #151413 55%, #0c0c0c 100%)" }}
           >
-            {showReal ? (
+            {showOriginal ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={realSrc} alt={`Le polo Q+ ${body.name.toLowerCase()}, sans mannequin`} className="h-auto max-h-[82%] w-auto max-w-[88%] object-contain drop-shadow-[0_30px_40px_rgba(0,0,0,.6)]" />
+              <img src={realSrc} alt={`Le polo Q+ beige, vu ${side === "devant" ? "de face" : "de dos"}`} className="h-auto max-h-[82%] w-auto max-w-[88%] object-contain drop-shadow-[0_30px_40px_rgba(0,0,0,.6)]" />
             ) : (
               <canvas
                 ref={canvas}
                 role="img"
-                aria-label={`Simulation : le polo Q+ en ${body.name.toLowerCase()}, broderie ${thread.name.toLowerCase()}`}
+                aria-label={`${status} : le polo Q+ ${body.name.toLowerCase()}, vu ${side === "devant" ? "de face" : "de dos"}`}
                 className="h-auto max-h-[82%] w-auto max-w-[88%] drop-shadow-[0_30px_40px_rgba(0,0,0,.6)]"
               />
             )}
-            {!ready && simulated && <p className="label absolute text-ivory/50">Préparation de la teinte…</p>}
+            {ready !== side && !showOriginal && <p className="label absolute text-ivory/50">Préparation de la teinte…</p>}
           </div>
           <figcaption className="mt-4 flex items-center justify-between gap-4 text-sm">
             <span className="text-ivory/85">
               {body.name} · broderie {thread.name.replace(" (d'origine)", "").toLowerCase()}
             </span>
-            <span className={`label ${simulated ? "text-champagne" : "text-ivory/50"}`} aria-live="polite">
-              {simulated ? "Simulation numérique, rendu indicatif" : "Photo du produit"}
+            <span className={`label text-right ${simulated ? "text-champagne" : "text-ivory/50"}`} aria-live="polite">
+              {status}
             </span>
           </figcaption>
         </figure>
