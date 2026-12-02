@@ -63,25 +63,31 @@ def fabric_texture(out, cloth, H, W, size=96):
     return np.tile(tile, reps)[:H, :W]
 
 def shade_neck(out, cloth, R, base):
-    """Intérieur du col en vraie matière : bande du dos du col éclairée, puis profondeur dégradée (jamais un aplat noir)."""
+    """Encolure façon photo « mannequin invisible » : le dos du col replié fait le tour
+    (même matière, éclairé, liseré de pliure), puis l'intérieur du pied de col et la
+    profondeur, dégradés (jamais un aplat noir)."""
     H, W = R.shape
     tex = fabric_texture(out, cloth, H, W)
     f = np.zeros((H, W), np.float32)
+    zone = np.zeros((H, W), np.float32)  # 1 = dos du col, 0 = intérieur
     cols = np.nonzero(R.any(axis=0))[0]
     span = max(8, np.ptp(np.nonzero(R)[0]))
-    bt = max(6, int(span * 0.22))
-    for x in cols:
+    bt = max(8, int(span * 0.3))
+    tops = np.array([np.nonzero(R[:, x])[0].min() for x in cols], np.float32)
+    fit = np.polyval(np.polyfit(cols, tops, 2), cols)  # arête du col : courbe lisse, pas le contour découpé
+    for x, t0 in zip(cols, fit):
         yy = np.nonzero(R[:, x])[0]
-        top = yy.min()
-        d = yy - top
-        band = np.where(d < 2, 0.95, 0.82 - 0.18 * d / bt)
-        deep = 0.2 + 0.38 * np.exp(-(d - bt) / (span * 0.35))
-        f[yy, x] = np.where(d < bt, band, deep)
-    f = cv2.GaussianBlur(f, (0, 0), 1.6)
-    # ombre portée par le col avant sur l'intérieur
-    edge = cv2.GaussianBlur((cloth & ~R).astype(np.float32), (0, 0), 6)
-    f *= (1 - 0.35 * edge)
-    lift = 1.0 if base.mean() > 60 else 1.6  # tissu noir : on garde la maille lisible
+        d = np.maximum(yy - t0, 0)
+        band = np.where(d < 3, 1.08, 1.0 - 0.14 * d / bt)          # dos du col, arête éclairée
+        fold = 0.32                                                  # ombre sous la pliure
+        stand = 0.3 + 0.36 * np.exp(-(d - bt - 3) / (span * 0.3))   # pied de col puis profondeur
+        f[yy, x] = np.where(d < bt, band, np.where(d < bt + 3, fold, stand))
+        zone[yy, x] = (d < bt).astype(np.float32)
+    f = cv2.GaussianBlur(f, (0, 0), 0.9)
+    # ombre portée par le col avant, seulement sur l'intérieur
+    edge = cv2.GaussianBlur((cloth & ~R).astype(np.float32), (0, 0), 7)
+    f *= 1 - 0.4 * edge * (1 - zone)
+    lift = 1.0 if base.mean() > 60 else 1.7  # tissu noir : la maille reste lisible
     col = base[None, None, :] * tex * (f[..., None] * lift)
     out[R] = np.clip(col[R], 0, 255).astype(np.uint8)
 
