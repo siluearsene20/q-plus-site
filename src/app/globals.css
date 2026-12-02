@@ -1,26 +1,231 @@
 @import "tailwindcss";
 
+/* ─────────────────────────────────────────────────────────────
+   Q+ — Design system
+   Noir, or et ivoire. L'or est une signature, jamais un décor.
+   ───────────────────────────────────────────────────────────── */
+@theme {
+  --color-noir: #0c0c0c;
+  --color-graphite: #252525;
+  --color-smoke: #3a3834;
+  --color-gold: #c9a45c;
+  --color-champagne: #e5c78b;
+  --color-antique: #96743c;
+  --color-bronze: #6e5326; /* or antique lisible sur ivoire (contraste AA) */
+  --color-ivory: #f7f4ed;
+  --color-linen: #ebe5d8;
+  --color-ink: #1a1917;
+  --color-mute: #8a857a;
+
+  --font-serif: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  --font-sans: var(--font-manrope), "Manrope", system-ui, sans-serif;
+
+  --ease-couture: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-silk: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --tracking-label: 0.32em;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --gutter: clamp(1rem, 4vw, 3.5rem);
+  --hairline: 1px solid color-mix(in srgb, var(--color-gold) 45%, transparent);
+  --dur-fast: 240ms;
+  --dur-base: 520ms;
+  --dur-slow: 1100ms;
+  color-scheme: dark;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--color-noir);
+  color: var(--color-ivory);
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-noir);
+  color: var(--color-ivory);
+  font-family: var(--font-sans);
+  font-feature-settings: "ss01", "kern";
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+::selection {
+  background: var(--color-gold);
+  color: var(--color-noir);
+}
+
+:focus-visible {
+  outline: 1px solid var(--color-champagne);
+  outline-offset: 4px;
+}
+
+/* Lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+@layer components {
+/* Typographie éditoriale */
+.display {
+  font-family: var(--font-serif);
+  font-weight: 300;
+  letter-spacing: -0.01em;
+  line-height: 0.92;
+}
+.label {
+  font-family: var(--font-sans);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+.lede {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(1.25rem, 1rem + 0.9vw, 1.75rem);
+  line-height: 1.35;
+}
+
+/* Filet doré avec losange, repris du label brodé */
+.rule-diamond {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--color-gold);
+}
+.rule-diamond::before,
+.rule-diamond::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: currentColor;
+  opacity: 0.7;
+}
+.rule-diamond > i {
+  width: 7px;
+  height: 7px;
+  transform: rotate(45deg);
+  background: currentColor;
+}
+
+/* Lien éditorial : soulignement qui se dessine */
+.link-couture {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding-block: 0.4rem;
+}
+.link-couture::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: currentColor;
+  transform-origin: right;
+  transform: scaleX(0.35);
+  transition: transform var(--dur-base) var(--ease-couture);
+}
+.link-couture:hover::after,
+.link-couture:focus-visible::after {
+  transform-origin: left;
+  transform: scaleX(1);
+}
+
+/* Bouton principal : contour or, remplissage au survol */
+.btn-gold {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: 48px;
+  padding: 0 1.75rem;
+  border: 1px solid var(--color-gold);
+  color: var(--color-champagne);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  background: linear-gradient(var(--color-gold), var(--color-gold)) no-repeat 0 100% / 100% 0;
+  transition:
+    background-size var(--dur-base) var(--ease-couture),
+    color var(--dur-base) var(--ease-couture);
+}
+.btn-gold:hover,
+.btn-gold:focus-visible {
+  background-size: 100% 100%;
+  color: var(--color-noir);
+}
+.btn-gold--ink {
+  border-color: var(--color-ink);
+  color: var(--color-ink);
+  background-image: linear-gradient(var(--color-ink), var(--color-ink));
+}
+.btn-gold--ink:hover,
+.btn-gold--ink:focus-visible {
+  color: var(--color-ivory);
+}
+
+}
+
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.06;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+.sr-only-focusable:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ── Modes d'expérience ───────────────────────────────────── */
+html:not([data-experience="static"]) [data-beat] {
+  opacity: 0;
+}
+.static-only {
+  display: none;
+}
+[data-experience="static"] .static-only {
+  display: block;
+}
+[data-experience="static"] .motion-only {
+  display: none !important;
+}
+[data-experience="static"] [data-beat] {
+  opacity: 1 !important;
+  transform: none !important;
+  position: relative !important;
+  inset: auto !important;
+  margin-block: 2.5rem;
+}
+[data-experience="static"] [data-chapter] > div {
+  padding: 6rem var(--gutter);
 }

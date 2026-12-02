@@ -1,36 +1,108 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Q+ — Elevate your style
 
-## Getting Started
+Site de la maison Q+ (polos, chemises, tricots) : film d'ouverture, récit en scrollytelling piloté par le défilement, vêtements en 3D temps réel, lookbook du shooting et pages collections avec vue 360°.
 
-First, run the development server:
+## Lancer le site
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev          # http://localhost:3000
+npm run build && npm start   # version de production
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Aperçu statique autonome (dossier `preview/`, hébergeable n'importe où, même dans un sous-dossier) :
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+node scripts/build-preview.mjs
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Déploiement conseillé : Vercel (zéro configuration pour Next.js). Définir `NEXT_PUBLIC_SITE_URL` (ex. `https://qplus.ci`) pour le sitemap, le robots.txt et les métadonnées.
 
-## Learn More
+## Stack
 
-To learn more about Next.js, take a look at the following resources:
+Next.js 15 (App Router) · React 19 · TypeScript strict · Tailwind CSS 4 · Three.js / React Three Fiber / Drei · GSAP ScrollTrigger · Lenis · FFmpeg (vidéos) · Playwright et Lighthouse (contrôle qualité).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Le récit de la page d'accueil
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| # | Chapitre | Ce qui se passe au défilement |
+|---|---|---|
+| 01 | La signature | Film plein écran : triptyque du shooting séparé par des filets dorés, puis le Q+ brodé. Le cadre se resserre au scroll. |
+| 02 | Entrer | Fondu vers la scène 3D ; la lumière révèle le polo. |
+| 03 | Le polo | Rotation et caméra pilotées par le scroll : col, patte trois boutons, Q+ brodé côté cœur, dos. |
+| 04 | Les détails | Plan macro sur la maille piquée, lumière rasante qui balaie la matière. |
+| 05 | La chemise | Transition par une ligne de lumière dorée (le filet du label) qui remplace le polo par la chemise col mao rayée ; col, poignet, poche poitrine. |
+| 06 | Le tricot | Plongée macro dans la chemise, bascule sur la maille, encolure, Q+ brodé, bords-côtes. |
+| 07 | Le mouvement | Les trois pièces réunies, le tissu ondule avec le scroll. |
+| 08 | Mode × technologie | Le patron numérique (filaire doré) et des cotes de coupe dessinées au scroll. |
+| — | Le vestiaire | Lookbook éditorial des 5 photos du shooting. |
+| 09 | Les collections | Trois colonnes séparées par des filets dorés, accès direct aux catalogues. |
+| 10 | La maison | Uniquement les faits confirmés : pièces, style, fondateur issu des TIC. |
+| 11 | Votre style | Retour vers la boutique. |
 
-## Deploy on Vercel
+Tout est réversible : remonter fait rejouer l'histoire à l'envers. Aucun blocage du scroll (sections `position: sticky`, pas de hijacking). Un lien d'évitement mène directement aux collections.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Architecture
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+src/
+  app/                      pages (accueil, collections, collections/[slug], studio, sitemap, robots)
+  components/
+    experience/             moteur narratif
+      ScrollytellingProvider  détection des capacités (full / lite / static) + Lenis
+      NarrativeSection        séquence épinglée, progression 0→1, beats texte et tracés SVG
+      story.ts                état partagé DOM ↔ WebGL (sans re-rendu React)
+      ExperienceStage         montage différé du canvas + ErrorBoundary
+    video/CinematicVideoHero  film d'ouverture, pause accessible, version portrait
+    three/                  moteur 3D
+      SceneCanvas             canvas WebGL unique et persistant, rendu suspendu hors écran
+      SceneManager            « réalisateur » : caméra, lumières, transitions par keyframes
+      GarmentModel            vêtement complet (corps, col, patte, boutons, poignets, poche, logo)
+      garmentGeometry         patrons 2D → géométrie gonflée, drapé
+      FabricMaterial          tissu PBR (sheen), mouvement du tissu et révélation dorée en shader
+      fabricTextures          normal maps procédurales (piqué, popeline, jersey, côtes) et rayures
+      styles.ts               coloris issus du shooting
+    shop/                   ProductViewer360, ProductGrid (filtres), état vide
+    sections/               chapitres et sections éditoriales
+  lib/
+    brand.ts                faits de marque confirmés (rien d'autre)
+    catalog.ts              collections, photos du shooting, produits (vide pour l'instant)
+scripts/
+  render-hero.sh            film du label brodé (FFmpeg)
+  render-hero-shoot.sh      film d'ouverture à partir du shooting (FFmpeg)
+  build-preview.mjs         export statique autonome
+```
+
+Modes d'expérience :
+- **full** : desktop, 3D haute définition.
+- **lite** : mobile ou appareil modeste (mémoire ≤ 4 Go, ≤ 4 cœurs, économie de données) : géométries allégées, DPR réduit, séquences plus courtes.
+- **static** : sans WebGL ou avec `prefers-reduced-motion` : récit en flux normal, photos du shooting à la place de la 3D, film non lu automatiquement. Testable avec `?webgl=off` ou `?motion=reduce`.
+
+## Ajouter les produits
+
+Renseigner `products` dans `src/lib/catalog.ts` (nom, collection, prix, devise, tailles, coloris, photos). Les grilles, les filtres taille / couleur et les données structurées schema.org apparaissent automatiquement. Rien n'a été inventé : aucun prix, taille, composition ni histoire n'a encore été fourni.
+
+## Mesures (2 décembre 2026)
+
+Lighthouse 12.8, `next build` + `next start` en local, page d'accueil. Rapports JSON dans `docs/lighthouse/`.
+
+| Profil | Performance | Accessibilité | Bonnes pratiques | SEO | LCP | CLS | TBT |
+|---|---|---|---|---|---|---|---|
+| Mobile (Moto G simulé, 4G lente, CPU ×4) | 93 | 100 | 100 | 100 | 3,0 s | 0 | 110 ms |
+| Desktop | 100 | 100 | 100 | 100 | 0,7 s | 0 | 10 ms |
+
+Objectif LCP ≤ 2,5 s atteint sur desktop, **pas encore sur mobile simulé (3,0 s)** : l'élément LCP est le texte de la bannière, qui attend les polices. Le FPS de la 3D n'a pas été mesuré : le conteneur de test n'a pas de GPU (rendu logiciel SwiftShader). L'INP n'est pas mesurable par Lighthouse en laboratoire.
+
+## Outils réellement utilisés
+
+- Disponibles et utilisés : Node, Next.js, Three.js, GSAP, FFmpeg, Playwright, Lighthouse.
+- **Non disponibles** dans l'environnement de travail : Blender, Blender MCP, CLO 3D, Marvelous Designer. Il n'y a donc ni fichier `.blend` ni GLB : les vêtements sont modélisés en code (Three.js), à partir de patrons simplifiés.
+
+## Limites connues
+
+- Les modèles 3D sont **provisoires** : silhouettes « sur mannequin invisible », sans simulation textile réelle. Pour un rendu photoréaliste, il faudra des scans ou une modélisation Blender / CLO 3D des pièces, exportés en GLB (le composant `GarmentModel` est prévu pour être remplacé).
+- Le col du polo est une bande simplifiée (pas encore les pointes de col rabattues).
+- Les coloris 3D sont estimés à l'œil sur les photos.
+- Aucun produit, prix ni taille : les pages collections affichent un état « bientôt » et le lookbook.
+- Le tricot n'a pas de photo : il est montré en 3D (avec le Q+ brodé, selon l'indication du fondateur).
+- Le benchmark détaillé des cinq sites de référence (Jacquemus, Saint Laurent, Loro Piana, Apple, Jacob & Co) n'a pas été mené en navigation réelle dans cette première passe ; aucune note comparative n'a donc été produite.
+- Le film d'ouverture est un montage (mouvements de caméra et fondus) des photos du shooting, pas une vidéo tournée.
