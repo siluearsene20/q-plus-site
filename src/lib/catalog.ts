@@ -7,7 +7,7 @@ import { asset } from "./asset";
  * (collections, grilles, filtres, données structurées) se mettent à jour.
  */
 
-export type CollectionSlug = "polos" | "chemises" | "tricots";
+export type CollectionSlug = "polos" | "chemises" | "t-shirts" | "tricots";
 
 export interface ProductVariant {
   color: string; // nom commercial de la couleur
@@ -69,22 +69,19 @@ export const studio = {
 } satisfies Record<string, Photo>;
 
 /**
- * Les vêtements SEULS, sans mannequin (présentation « mannequin invisible »),
- * extraits des photos du shooting : segmentation des vêtements (rembg,
- * u2net_cloth_seg), retouches et mise en scène sur fond noir.
- * Script : scripts/ghost-packshots.py. Ce sont des retouches photo, pas de la 3D.
- * Les chemises sont présentées en buste : les mains du mannequin cachaient le bas.
- */
-export const ghost = {
-  chemiseRayee: { src: asset("/ghost/studio-chemise-rayee.webp"), alt: "La chemise Q+ col mao rayée bleu et blanc seule, sans mannequin" },
-  chemiseTurquoise: { src: asset("/ghost/studio-chemise-turquoise.webp"), alt: "La chemise Q+ col mao turquoise seule, sans mannequin" },
-} satisfies Record<string, Photo>;
-
-/**
  * Le polo, à partir du visuel de présentation fourni par la marque (polo beige,
  * devant et dos). Noir et vert forêt sont les coloris de la collection, reportés
- * sur ce visuel (script : scripts/mockup-polo.py).
+ * sur ce visuel (script : scripts/mockups.py).
  */
+/** Chemise col mao rayée et t-shirt noir : visuels de présentation fournis par la marque. */
+export const chemise = {
+  rayee: { src: asset("/mockup/studio-chemise-rayee-devant.webp"), alt: "La chemise Q+ col mao rayée bleu et blanc, vue de face, étiquette Q+ dans le col" },
+} satisfies Record<string, Photo>;
+
+export const tshirt = {
+  noir: { src: asset("/mockup/studio-tshirt-noir-devant.webp"), alt: "Le t-shirt Q+ noir, col rond, Q+ brodé or côté cœur" },
+} satisfies Record<string, Photo>;
+
 export const polo = {
   beige: { src: asset("/mockup/studio-polo-beige-devant.webp"), alt: "Le polo Q+ beige, vu de face, Q+ brodé or côté cœur" },
   beigeDos: { src: asset("/mockup/studio-polo-beige-dos.webp"), alt: "Le polo Q+ beige, vu de dos" },
@@ -121,13 +118,23 @@ export const collections: Collection[] = [
     cover: shoot.chemiseRayee,
     intent: "Le col mao, la ligne nette, la précision d'une coupe.",
     details: ["Col mao", "Manches longues, poignets boutonnés", "Poche poitrine (modèle rayé)", "Rayé bleu et blanc · Turquoise"],
-    packshots: [ghost.chemiseRayee, ghost.chemiseTurquoise],
+    packshots: [chemise.rayee],
     lookbook: [shoot.chemiseRayee, shoot.chemiseRayeeCol, shoot.chemiseTurquoise],
+  },
+  {
+    slug: "t-shirts",
+    title: "T-shirts",
+    index: "03",
+    cover: tshirt.noir,
+    intent: "L'essentiel, col rond, signé du même Q+ brodé or.",
+    details: ["Col rond", "Manches courtes", "Q+ brodé or côté cœur", "Noir"],
+    packshots: [tshirt.noir],
+    lookbook: [],
   },
   {
     slug: "tricots",
     title: "Tricots",
-    index: "03",
+    index: "04",
     cover: { src: asset("/brand/label.webp"), alt: "Le label brodé Q+ que portera le tricot" },
     coverIsRender: true,
     intent: "La matière en premier : maille, relief et souplesse. Signé du même Q+ brodé.",

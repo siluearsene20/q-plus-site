@@ -17,8 +17,8 @@ const manrope = Manrope({ subsets: ["latin"], weight: ["400", "500", "600"], var
 
 export const metadata: Metadata = {
   metadataBase: new URL(brand.siteUrl),
-  title: { default: "Q+ — Elevate your style · Polos, chemises, tricots", template: "%s — Q+" },
-  description: "Q+, maison de polos, chemises et tricots. Smart casual premium, élégance contemporaine. Elevate your style.",
+  title: { default: "Q+ — Elevate your style · Polos, chemises, t-shirts, tricots", template: "%s — Q+" },
+  description: "Q+, maison de polos, chemises, t-shirts et tricots. Smart casual premium, élégance contemporaine. Elevate your style.",
   openGraph: {
     type: "website",
     siteName: "Q+",

@@ -115,7 +115,7 @@ export function CinematicVideoHero() {
         <div className="hero-frame-line pointer-events-none absolute inset-[9%_7%] border border-gold/40 opacity-0" />
 
         <h1 className="sr-only">
-          {brand.name} — {brand.tagline}. Polos, chemises et tricots, smart casual premium.
+          {brand.name} — {brand.tagline}. Polos, chemises, t-shirts et tricots, smart casual premium.
         </h1>
 
         <div className="hero-ui absolute inset-x-0 bottom-0 grid grid-cols-2 items-end gap-6 px-[var(--gutter)] pb-8 md:grid-cols-3 md:pb-10">

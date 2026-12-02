@@ -65,7 +65,7 @@ scripts/
   render-hero.sh            film du label brodé (FFmpeg)
   render-hero-shoot.sh      film d'ouverture à partir du shooting (FFmpeg)
   build-preview.mjs         export statique autonome
-  ghost-packshots.py        vêtements sans mannequin + teintes simulées
+  mockups.py                visuels sans mannequin (polo, chemise, t-shirt) + zones de teinte
   studio-packshots.py       visuels « studio sur fond noir » à partir des détourages
 ```
 
@@ -95,9 +95,7 @@ Une première version modélisait les vêtements en code (Three.js). Le rendu é
 
 Les visuels « studio sur fond noir » (`public/shoot/studio-*.webp`) sont les photos du shooting dont le sujet a été détouré automatiquement (rembg, modèle isnet-general-use), posé sur un fond dégradé avec un léger contre-jour doré. Ce sont des retouches photo, pas des rendus 3D. Script : `scripts/studio-packshots.py`.
 
-Le **polo** vient du visuel de présentation fourni par la marque (polo beige, devant et dos, `assets/mockup/`), détouré puis reporté en noir et vert forêt par `scripts/mockup-polo.py` (`public/mockup/`).
-
-Les chemises **sans mannequin** (`public/ghost/`) sont extraits des mêmes photos par `scripts/ghost-packshots.py` : segmentation des vêtements (rembg, modèle u2net_cloth_seg), suppression de la peau, côté du polo noir caché par le bras reconstruit par symétrie, intérieur du col dessiné pour l'effet « mannequin invisible » (contour relevé à la main pour les chemises), puis mise en scène sur fond noir. Les chemises sont présentées en buste, fondues vers le noir : les mains croisées du mannequin cachaient le bas. Les teintes marine, bordeaux, ivoire, etc. sont des **simulations** calculées à partir du polo vert forêt ; le site les signale toujours comme telles.
+Les pièces **sans mannequin** viennent des visuels de présentation fournis par la marque (`assets/mockup/`) : polo beige devant et dos, chemise rayée bleu et blanc, t-shirt noir. `scripts/mockups.py` les détoure (rembg, isnet-general-use), les reporte en noir et vert forêt pour le polo, produit les images studio sur fond noir et les cartes de zones (`*-zones.png` : rouge = tissu teintable, vert = broderie Q+). L'atelier couleur (`ColorStudio`) reteinte ces trois visuels dans le navigateur avec la même formule. Toute teinte hors collection (marine, bordeaux, ivoire, sur mesure…) est une **simulation**, toujours signalée comme telle. Les anciennes extractions faites à partir des photos portées ont été retirées.
 
 Pour aller vers de vrais visuels « ghost mannequin » ou des modèles 3D photoréalistes : faire photographier les pièces sur mannequin invisible (packshot studio), ou confier la modélisation à un artiste 3D (CLO 3D / Marvelous Designer → GLB). Le composant `PhotoStage` accepte n'importe quelle image : il suffit de remplacer les fichiers.
 

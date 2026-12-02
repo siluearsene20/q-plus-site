@@ -8,6 +8,12 @@ import { CollectionEmptyState } from "@/components/shop/CollectionEmptyState";
 import { brand } from "@/lib/brand";
 import { ColorStudio } from "@/components/shop/ColorStudio";
 
+const STUDIO: Partial<Record<string, "polo" | "chemise" | "tshirt">> = {
+  polos: "polo",
+  chemises: "chemise",
+  "t-shirts": "tshirt",
+};
+
 type Params = { params: Promise<{ slug: string }> };
 
 export function generateStaticParams() {
@@ -80,7 +86,7 @@ export default async function CollectionPage({ params }: Params) {
           </div>
         </section>
       )}
-      {c.slug === "polos" && <ColorStudio />}
+      {STUDIO[c.slug] && <ColorStudio initial={STUDIO[c.slug]} />}
       {c.lookbook.length > 1 && (
         <section aria-label={`Lookbook ${c.title}`} className={`grid gap-px bg-gold/40 ${c.lookbook.length === 2 ? "md:grid-cols-2" : "md:grid-cols-3"}`}>
           {c.lookbook.map((p) => (

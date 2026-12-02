@@ -4,21 +4,50 @@ import { useEffect, useId, useRef, useState } from "react";
 import { asset } from "@/lib/asset";
 
 /**
- * Atelier couleur : le vrai polo vert forêt (sans mannequin) est reteinté dans
- * le navigateur. La texture, les plis et les ombres de la photo sont conservés
- * (fusion « lumière dure » sur la luminance) ; les boutons ne changent pas.
- * Les deux coloris de la collection affichent la vraie photo ; toutes les
- * autres teintes sont des SIMULATIONS et sont signalées comme telles.
+ * Atelier couleur : les visuels sans mannequin (polo beige, chemise rayée,
+ * t-shirt noir) sont reteintés dans le navigateur. La texture, les plis et les
+ * ombres du visuel sont conservés (fusion « lumière dure » sur la luminance) ;
+ * boutons et étiquettes ne changent pas. Les coloris de la collection sont
+ * signalés comme tels ; toutes les autres teintes sont des SIMULATIONS.
  */
 
 type Swatch = { name: string; hex: string; real?: boolean; original?: boolean };
 type Side = "devant" | "dos";
+type ProductKey = "polo" | "chemise" | "tshirt";
 
-const REAL: Swatch[] = [
-  { name: "Noir", hex: "#161616", real: true },
-  { name: "Vert forêt", hex: "#173222", real: true },
-  { name: "Beige", hex: "#cdb79a", real: true, original: true },
-];
+const PRODUCTS: Record<
+  ProductKey,
+  { label: string; noun: string; original: string; sides: Side[]; real: Swatch[] }
+> = {
+  polo: {
+    label: "Polo",
+    noun: "le polo",
+    original: "beige",
+    sides: ["devant", "dos"],
+    real: [
+      { name: "Noir", hex: "#161616", real: true },
+      { name: "Vert forêt", hex: "#173222", real: true },
+      { name: "Beige", hex: "#cdb79a", real: true, original: true },
+    ],
+  },
+  chemise: {
+    label: "Chemise",
+    noun: "la chemise",
+    original: "rayee",
+    sides: ["devant"],
+    real: [{ name: "Rayée bleu", hex: "#7f9cc4", real: true, original: true }],
+  },
+  tshirt: {
+    label: "T-shirt",
+    noun: "le t-shirt",
+    original: "noir",
+    sides: ["devant"],
+    real: [{ name: "Noir", hex: "#141414", real: true, original: true }],
+  },
+};
+const PRODUCT_KEYS = Object.keys(PRODUCTS) as ProductKey[];
+const defaultSwatch = (p: ProductKey) => PRODUCTS[p].real.find((s) => s.original)!;
+
 const SIMULATED: Swatch[] = [
   { name: "Marine", hex: "#1f2a44" },
   { name: "Bordeaux", hex: "#5a1e2a" },
@@ -46,6 +75,8 @@ interface Source {
   logo: Float32Array;
   meanBody: number;
   meanLogo: number;
+  kBody: number;
+  kLogo: number;
 }
 
 function loadImage(src: string) {
@@ -58,10 +89,10 @@ function loadImage(src: string) {
   });
 }
 
-async function prepare(side: Side): Promise<Source> {
+async function prepare(prod: ProductKey, side: Side): Promise<Source> {
   const [img, zones] = await Promise.all([
-    loadImage(asset(`/mockup/polo-beige-${side}.webp`)),
-    side === "devant" ? loadImage(asset("/mockup/polo-zones.png")) : Promise.resolve(null),
+    loadImage(asset(`/mockup/${prod}-${PRODUCTS[prod].original}-${side}.webp`)),
+    loadImage(asset(`/mockup/${prod}-${side}-zones.png`)),
   ]);
   const w = img.naturalWidth;
   const h = img.naturalHeight;
@@ -72,26 +103,30 @@ async function prepare(side: Side): Promise<Source> {
   ctx.drawImage(img, 0, 0);
   const rgba = ctx.getImageData(0, 0, w, h).data;
   ctx.clearRect(0, 0, w, h);
-  if (zones) ctx.drawImage(zones, 0, 0, w, h);
-  else {
-    ctx.fillStyle = "#ff0000"; // dos : tout le tissu est teintable, pas de broderie
-    ctx.fillRect(0, 0, w, h);
-  }
+  ctx.drawImage(zones, 0, 0, w, h);
   const z = ctx.getImageData(0, 0, w, h).data;
   const n = w * h;
   const lum = new Float32Array(n);
   const body = new Float32Array(n);
   const logo = new Float32Array(n);
-  let sb = 0, nb = 0, sl = 0, nl = 0;
+  let sb = 0, sb2 = 0, nb = 0, sl = 0, sl2 = 0, nl = 0;
   for (let i = 0; i < n; i++) {
     const a = rgba[i * 4 + 3] > 8 ? 1 : 0;
-    lum[i] = (0.2126 * rgba[i * 4] + 0.7152 * rgba[i * 4 + 1] + 0.0722 * rgba[i * 4 + 2]) / 255;
+    const L = (0.2126 * rgba[i * 4] + 0.7152 * rgba[i * 4 + 1] + 0.0722 * rgba[i * 4 + 2]) / 255;
+    lum[i] = L;
     body[i] = (z[i * 4] / 255) * a;
     logo[i] = (z[i * 4 + 1] / 255) * a;
-    if (body[i] > 0.5) { sb += lum[i]; nb++; }
-    if (logo[i] > 0.5) { sl += lum[i]; nl++; }
+    if (body[i] > 0.5) { sb += L; sb2 += L * L; nb++; }
+    if (logo[i] > 0.5) { sl += L; sl2 += L * L; nl++; }
   }
-  return { w, h, rgba, lum, body, logo, meanBody: sb / Math.max(1, nb), meanLogo: sl / Math.max(1, nl) };
+  const stats = (s1: number, s2: number, k: number) => {
+    const m = s1 / Math.max(1, k);
+    const sd = Math.sqrt(Math.max(1e-6, s2 / Math.max(1, k) - m * m));
+    return [m, Math.min(4, Math.max(1, 0.11 / sd))];
+  };
+  const [meanBody, kBody] = stats(sb, sb2, nb);
+  const [meanLogo, kLogo] = stats(sl, sl2, nl);
+  return { w, h, rgba, lum, body, logo, meanBody, meanLogo, kBody, kLogo };
 }
 
 function paint(canvas: HTMLCanvasElement, s: Source, bodyHex: string, threadHex: string) {
@@ -113,8 +148,8 @@ function paint(canvas: HTMLCanvasElement, s: Source, bodyHex: string, threadHex:
       g = g * (1 - w) + hl[1] * w;
       b = b * (1 - w) + hl[2] * w;
     };
-    if (s.body[i] > 0) mix(cb, s.body[i], s.meanBody, 1.5);
-    if (ct && s.logo[i] > 0) mix(ct, s.logo[i], s.meanLogo, 1.4);
+    if (s.body[i] > 0) mix(cb, s.body[i], s.meanBody, s.kBody);
+    if (ct && s.logo[i] > 0) mix(ct, s.logo[i], s.meanLogo, s.kLogo);
     d[p] = r * 255;
     d[p + 1] = g * 255;
     d[p + 2] = b * 255;
@@ -123,48 +158,61 @@ function paint(canvas: HTMLCanvasElement, s: Source, bodyHex: string, threadHex:
   ctx.putImageData(out, 0, 0);
 }
 
-export function ColorStudio({ id = "atelier-couleur" }: { id?: string }) {
+export function ColorStudio({ id = "atelier-couleur", initial = "polo" }: { id?: string; initial?: ProductKey }) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const sources = useRef<Partial<Record<Side, Source>>>({});
+  const sources = useRef<Partial<Record<string, Source>>>({});
+  const [prod, setProd] = useState<ProductKey>(initial);
   const [side, setSide] = useState<Side>("devant");
-  const [ready, setReady] = useState<Side | null>(null);
-  const [body, setBody] = useState<Swatch>(REAL[2]);
+  const [ready, setReady] = useState<string | null>(null);
+  const [body, setBody] = useState<Swatch>(defaultSwatch(initial));
   const [thread, setThread] = useState<Swatch>(THREADS[0]);
   const pickerId = useId();
-  const showOriginal = !!body.original && (!thread.hex || side === "dos");
+  const P = PRODUCTS[prod];
+  const key = `${prod}-${side}`;
+  const showOriginal = !!body.original && !thread.hex;
   const simulated = !body.real;
   const status = showOriginal
     ? "Visuel du produit"
     : simulated
       ? "Simulation numérique, rendu indicatif"
-      : "Coloris de la collection, rendu sur le visuel";
+      : body.original
+        ? "Visuel du produit, broderie simulée"
+        : "Coloris de la collection, rendu sur le visuel";
+  const view = side === "devant" ? "de face" : "de dos";
+
+  const choose = (p: ProductKey) => {
+    setProd(p);
+    if (!PRODUCTS[p].sides.includes(side)) setSide("devant");
+    // garde la teinte de simulation choisie, sinon revient au coloris d'origine
+    if (body.real) setBody(defaultSwatch(p));
+  };
 
   useEffect(() => {
     let alive = true;
-    if (sources.current[side]) {
-      setReady(side);
+    if (sources.current[key]) {
+      setReady(key);
       return;
     }
     setReady(null);
-    prepare(side)
+    prepare(prod, side)
       .then((s) => {
         if (!alive) return;
-        sources.current[side] = s;
-        setReady(side);
+        sources.current[key] = s;
+        setReady(key);
       })
       .catch(() => {});
     return () => {
       alive = false;
     };
-  }, [side]);
+  }, [key, prod, side]);
 
   useEffect(() => {
-    const src = sources.current[side];
-    if (ready !== side || !canvas.current || !src || showOriginal) return;
-    paint(canvas.current, src, body.hex, side === "devant" ? thread.hex : "");
-  }, [ready, side, body, thread, showOriginal]);
+    const src = sources.current[key];
+    if (ready !== key || !canvas.current || !src || showOriginal) return;
+    paint(canvas.current, src, body.hex, thread.hex);
+  }, [ready, key, body, thread, showOriginal]);
 
-  const realSrc = asset(`/mockup/polo-beige-${side}.webp`);
+  const realSrc = asset(`/mockup/${prod}-${P.original}-${side}.webp`);
 
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="relative z-10 bg-noir text-ivory">
@@ -172,15 +220,31 @@ export function ColorStudio({ id = "atelier-couleur" }: { id?: string }) {
         <div className="md:col-span-5 md:pt-10">
           <p className="label text-gold">L&apos;atelier couleur</p>
           <h2 id={`${id}-title`} className="display mt-6 text-[clamp(2.6rem,5.5vw,5rem)]">
-            Votre polo, <em className="text-champagne">votre teinte</em>
+            Votre pièce, <em className="text-champagne">votre teinte</em>
           </h2>
           <p className="mt-6 max-w-sm text-sm leading-relaxed text-ivory/70">
-            Changez la couleur du polo et celle de la broderie, de face comme de dos : la maille, les plis et la lumière
-            du visuel sont conservés.
+            Polo, chemise ou t-shirt : changez la couleur du vêtement et celle de la broderie. La matière, les plis et la
+            lumière du visuel sont conservés.
           </p>
 
-          <div className="mt-10 flex gap-2" role="group" aria-label="Vue">
-            {(["devant", "dos"] as Side[]).map((v) => (
+          <div className="mt-10 flex flex-wrap gap-2" role="group" aria-label="Pièce">
+            {PRODUCT_KEYS.map((p) => (
+              <button
+                key={p}
+                type="button"
+                aria-pressed={prod === p}
+                onClick={() => choose(p)}
+                className={`label border px-4 py-2 transition-colors ${
+                  prod === p ? "border-gold bg-gold text-noir" : "border-ivory/20 text-ivory/70 hover:border-ivory/50"
+                }`}
+              >
+                {PRODUCTS[p].label}
+              </button>
+            ))}
+          </div>
+
+          <div className="mt-4 flex gap-2" role="group" aria-label="Vue">
+            {P.sides.map((v) => (
               <button
                 key={v}
                 type="button"
@@ -198,7 +262,7 @@ export function ColorStudio({ id = "atelier-couleur" }: { id?: string }) {
           <fieldset className="mt-8">
             <legend className="label text-champagne/80">Coloris de la collection</legend>
             <div className="mt-4 flex flex-wrap gap-3">
-              {REAL.map((s) => (
+              {P.real.map((s) => (
                 <SwatchButton key={s.name} s={s} active={body.name === s.name} onClick={() => setBody(s)} />
               ))}
             </div>
@@ -250,20 +314,20 @@ export function ColorStudio({ id = "atelier-couleur" }: { id?: string }) {
           >
             {showOriginal ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={realSrc} alt={`Le polo Q+ beige, vu ${side === "devant" ? "de face" : "de dos"}`} className="h-auto max-h-[82%] w-auto max-w-[88%] object-contain drop-shadow-[0_30px_40px_rgba(0,0,0,.6)]" />
+              <img src={realSrc} alt={`${P.noun} Q+ ${body.name.toLowerCase()}, vu ${view}`} className="h-auto max-h-[82%] w-auto max-w-[88%] object-contain drop-shadow-[0_30px_40px_rgba(0,0,0,.6)]" />
             ) : (
               <canvas
                 ref={canvas}
                 role="img"
-                aria-label={`${status} : le polo Q+ ${body.name.toLowerCase()}, vu ${side === "devant" ? "de face" : "de dos"}`}
+                aria-label={`${status} : ${P.noun} Q+ ${body.name.toLowerCase()}, vu ${view}`}
                 className="h-auto max-h-[82%] w-auto max-w-[88%] drop-shadow-[0_30px_40px_rgba(0,0,0,.6)]"
               />
             )}
-            {ready !== side && !showOriginal && <p className="label absolute text-ivory/50">Préparation de la teinte…</p>}
+            {ready !== key && !showOriginal && <p className="label absolute text-ivory/50">Préparation de la teinte…</p>}
           </div>
           <figcaption className="mt-4 flex items-center justify-between gap-4 text-sm">
             <span className="text-ivory/85">
-              {body.name} · broderie {thread.name.replace(" (d'origine)", "").toLowerCase()}
+              {P.label} {body.name.toLowerCase()} · broderie {thread.name.replace(" (d'origine)", "").toLowerCase()}
             </span>
             <span className={`label text-right ${simulated ? "text-champagne" : "text-ivory/50"}`} aria-live="polite">
               {status}

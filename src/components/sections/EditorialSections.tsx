@@ -12,13 +12,13 @@ export function CollectionShowcase() {
         <div className="grid gap-8 md:grid-cols-12">
           <p className="label text-bronze md:col-span-3">10 — Les collections</p>
           <h2 id="collections-title" className="display text-[clamp(2.8rem,7vw,6.5rem)] md:col-span-9">
-            Trois pièces, <em className="text-bronze">une même exigence</em>.
+            Quatre pièces, <em className="text-bronze">une même exigence</em>.
           </h2>
         </div>
       </div>
-      <ul className="grid border-y border-gold/50 md:grid-cols-3">
+      <ul className="grid border-y border-gold/50 md:grid-cols-2 xl:grid-cols-4">
         {collections.map((c, i) => (
-          <li key={c.slug} className={`group relative ${i > 0 ? "border-t border-gold/50 md:border-l md:border-t-0" : ""}`}>
+          <li key={c.slug} className={`group relative border-gold/50 ${i > 0 ? "border-t xl:border-l xl:border-t-0" : ""} ${i % 2 ? "md:border-l" : ""} ${i < 2 ? "md:border-t-0" : ""}`}>
             <Link href={`/collections/${c.slug}`} className="block focus-visible:outline-offset-[-6px]">
               <div className="relative aspect-[4/5] overflow-hidden bg-noir">
                 <Image
@@ -111,7 +111,7 @@ export function HouseSection() {
           <dl className="grid gap-6 text-ivory/80 sm:grid-cols-2">
             <div>
               <dt className="label text-champagne/80">Les pièces</dt>
-              <dd className="mt-2">Polos, chemises et tricots.</dd>
+              <dd className="mt-2">Polos, chemises, t-shirts et tricots.</dd>
             </div>
             <div>
               <dt className="label text-champagne/80">Le style</dt>

@@ -6,7 +6,7 @@ import { getProducts } from "@/lib/catalog";
 
 export const metadata: Metadata = {
   title: "Collections",
-  description: "Les collections Q+ : polos, chemises et tricots. Smart casual premium.",
+  description: "Les collections Q+ : polos, chemises, t-shirts et tricots. Smart casual premium.",
   alternates: { canonical: "/collections" },
 };
 

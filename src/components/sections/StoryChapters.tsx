@@ -2,7 +2,7 @@ import { NarrativeSection } from "../experience/NarrativeSection";
 import { Beat, ChapterMark } from "../experience/Beat";
 import { PhotoStage, type Frame } from "../experience/PhotoStage";
 import { ParallaxTriptych } from "../experience/ParallaxTriptych";
-import { ghost, polo, shoot, simulations, studio } from "@/lib/catalog";
+import { chemise, polo, shoot, simulations, studio, tshirt } from "@/lib/catalog";
 
 /**
  * Le récit de la page d'accueil, entièrement construit sur les VRAIES photos
@@ -236,8 +236,8 @@ export function StoryChapters() {
             polo.noir,
             polo.vert,
             polo.beige,
-            ghost.chemiseRayee,
-            ghost.chemiseTurquoise,
+            chemise.rayee,
+            tshirt.noir,
             simulations.poloMarine,
             simulations.poloBordeaux,
             simulations.poloIvoire,
@@ -259,8 +259,8 @@ export function StoryChapters() {
           <p className={lede}>Rayée bleu et blanc.</p>
         </Beat>
         <Beat at={[0.59, 0.73]} className={text}>
-          <p className="label text-gold">La chemise col mao</p>
-          <p className={lede}>Turquoise.</p>
+          <p className="label text-gold">Le t-shirt</p>
+          <p className={lede}>Noir, col rond.</p>
         </Beat>
         <Beat at={[0.75, 1]} className={text}>
           <p className="label text-gold">Et demain ?</p>
