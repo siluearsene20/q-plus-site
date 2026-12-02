@@ -86,8 +86,19 @@ const label = { src: "/brand/label.webp", alt: "Le label tissé Q+ : Q+ brodé o
 export function StoryChapters() {
   return (
     <div className="relative z-10">
-      {/* 02 — Entrer : la lumière révèle le polo */}
-      <NarrativeSection id="enter" label="Chapitre 02 — Entrer dans l'expérience" length={160} liteLength={130}>
+      {/* 02 — L'art du mouvement : les trois photos du shooting, en premier : trois photos en parallaxe */}
+      <NarrativeSection id="movement" label="Chapitre 02 — L'art du mouvement" length={260} liteLength={200}>
+        <ParallaxTriptych shots={[studio.poloVert, studio.chemiseTurquoise, studio.poloNoir]} />
+        <Beat at={[0.1, 0.9]} className="inset-x-0 top-[9svh] px-[var(--gutter)] text-center">
+          <ChapterMark n="02" title="Le mouvement" />
+          <h2 className="display text-[clamp(2.6rem,6.5vw,6rem)] text-ivory [text-shadow:0_2px_30px_rgba(0,0,0,.6)]">
+            L&apos;art du <em className="text-champagne">mouvement</em>
+          </h2>
+        </Beat>
+      </NarrativeSection>
+
+      {/* 03 — Entrer : la lumière révèle le polo */}
+      <NarrativeSection id="enter" label="Chapitre 03 — Entrer dans l'expérience" length={160} liteLength={130}>
         <PhotoStage
           className={frame}
           shots={[polo.noir]}
@@ -102,11 +113,11 @@ export function StoryChapters() {
         </Beat>
       </NarrativeSection>
 
-      {/* 03 — Le polo */}
-      <NarrativeSection id="polo" label="Chapitre 03 — Le polo" length={460} liteLength={340}>
+      {/* 04 — Le polo */}
+      <NarrativeSection id="polo" label="Chapitre 04 — Le polo" length={460} liteLength={340}>
         <PhotoStage className={frame} shots={[studio.poloNoir, studio.poloVert]} frames={POLO} />
         <Beat at={[0, 0.22]} className={text}>
-          <ChapterMark n="03" title="Le polo" />
+          <ChapterMark n="04" title="Le polo" />
           <h2 className={title}>Le polo</h2>
           <p className={body}>Maille piquée, coupe nette. Une pièce du quotidien, traitée comme une pièce d&apos;exception.</p>
         </Beat>
@@ -128,11 +139,11 @@ export function StoryChapters() {
         </Beat>
       </NarrativeSection>
 
-      {/* 04 — Les détails : gros plan matière, lumière rasante */}
-      <NarrativeSection id="details" label="Chapitre 04 — Les détails" length={260} liteLength={200}>
+      {/* 05 — Les détails : gros plan matière, lumière rasante */}
+      <NarrativeSection id="details" label="Chapitre 05 — Les détails" length={260} liteLength={200}>
         <PhotoStage className={frame} shots={[shoot.chemiseRayeeCol]} frames={DETAILS} light={[0.1, 0.9]} />
         <Beat at={[0.06, 0.5]} className={text}>
-          <ChapterMark n="04" title="Les détails" />
+          <ChapterMark n="05" title="Les détails" />
           <h2 className={title}>La matière</h2>
         </Beat>
         <Beat at={[0.52, 0.96]} className={text}>
@@ -140,15 +151,15 @@ export function StoryChapters() {
         </Beat>
       </NarrativeSection>
 
-      {/* 05 — La chemise */}
-      <NarrativeSection id="shirt" label="Chapitre 05 — La chemise" length={460} liteLength={340}>
+      {/* 06 — La chemise */}
+      <NarrativeSection id="shirt" label="Chapitre 06 — La chemise" length={460} liteLength={340}>
         <PhotoStage
           className={frame}
           shots={[shoot.chemiseRayeeCol, studio.chemiseRayee, studio.chemiseTurquoise]}
           frames={SHIRT}
         />
         <Beat at={[0.02, 0.3]} className={text}>
-          <ChapterMark n="05" title="La chemise" />
+          <ChapterMark n="06" title="La chemise" />
           <h2 className={title}>La chemise</h2>
           <p className={body}>Col mao, manches longues. Révélée par un trait de lumière dorée, comme le filet de notre label.</p>
         </Beat>
@@ -170,28 +181,17 @@ export function StoryChapters() {
         </Beat>
       </NarrativeSection>
 
-      {/* 06 — Le tricot : pas encore de photo, on montre le label brodé qu'il portera */}
-      <NarrativeSection id="knit" label="Chapitre 06 — Le tricot" length={220} liteLength={170}>
+      {/* 07 — Le tricot : pas encore de photo, on montre le label brodé qu'il portera */}
+      <NarrativeSection id="knit" label="Chapitre 07 — Le tricot" length={220} liteLength={170}>
         <PhotoStage className={frame} shots={[label]} frames={KNIT} light={[0.2, 0.8]} />
         <Beat at={[0.08, 0.55]} className={text}>
-          <ChapterMark n="06" title="Le tricot" />
+          <ChapterMark n="07" title="Le tricot" />
           <h2 className={title}>Le tricot</h2>
           <p className={body}>La maille en premier. Et le même Q+ brodé que nos polos.</p>
         </Beat>
         <Beat at={[0.58, 1]} className={text}>
           <p className="label text-gold">Bientôt</p>
           <p className={lede}>Les premières images du tricot arrivent.</p>
-        </Beat>
-      </NarrativeSection>
-
-      {/* 07 — L'art du mouvement : trois photos en parallaxe */}
-      <NarrativeSection id="movement" label="Chapitre 07 — L'art du mouvement" length={260} liteLength={200}>
-        <ParallaxTriptych shots={[studio.poloVert, studio.chemiseTurquoise, studio.poloNoir]} />
-        <Beat at={[0.1, 0.9]} className="inset-x-0 top-[9svh] px-[var(--gutter)] text-center">
-          <ChapterMark n="07" title="Le mouvement" />
-          <h2 className="display text-[clamp(2.6rem,6.5vw,6rem)] text-ivory [text-shadow:0_2px_30px_rgba(0,0,0,.6)]">
-            L&apos;art du <em className="text-champagne">mouvement</em>
-          </h2>
         </Beat>
       </NarrativeSection>
 

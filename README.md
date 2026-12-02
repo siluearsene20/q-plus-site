@@ -27,12 +27,12 @@ Next.js 15 (App Router) · React 19 · TypeScript strict · Tailwind CSS 4 · GS
 | # | Chapitre | Ce qui se passe au défilement |
 |---|---|---|
 | 01 | La signature | Film plein écran : triptyque du shooting séparé par des filets dorés, puis le Q+ brodé. Le cadre se resserre au scroll. |
-| 02 | Entrer | Le polo noir sort du noir, en version « studio ». |
-| 03 | Le polo | Une caméra pilotée par le scroll cadre la vraie photo : col, patte trois boutons, Q+ brodé, puis fondu vers le vert forêt. |
-| 04 | Les détails | Gros plan réel sur le col mao rayé, balayé par une lumière rasante. |
-| 05 | La chemise | Une ligne de lumière dorée (le filet du label) révèle la chemise rayée ; col, poche poitrine, poignet ; puis la turquoise. |
-| 06 | Le tricot | Pas encore de photo : gros plan sur le Q+ brodé qu'il portera, mention « bientôt ». |
-| 07 | Le mouvement | Triptyque de photos en parallaxe, séparé par des filets dorés. |
+| 02 | Le mouvement | Triptyque de photos en parallaxe, séparé par des filets dorés. |
+| 03 | Entrer | Le polo noir sort du noir, en version « studio ». |
+| 04 | Le polo | Une caméra pilotée par le scroll cadre la vraie photo : col, patte trois boutons, Q+ brodé, puis fondu vers le vert forêt. |
+| 05 | Les détails | Gros plan réel sur le col mao rayé, balayé par une lumière rasante. |
+| 06 | La chemise | Une ligne de lumière dorée (le filet du label) révèle la chemise rayée ; col, poche poitrine, poignet ; puis la turquoise. |
+| 07 | Le tricot | Pas encore de photo : gros plan sur le Q+ brodé qu'il portera, mention « bientôt ». |
 | 08 | Mode × technologie | Cotes de patronage tracées au scroll sur la vraie chemise. |
 | 09 | Sans mannequin | Les pièces seules sur fond noir défilent (polo noir, vert forêt, chemises), puis trois teintes simulées. |
 | — | L'atelier couleur | Le vrai polo reteinté dans le navigateur : 2 coloris réels, 7 teintes simulées, couleur sur mesure, couleur de la broderie. |
