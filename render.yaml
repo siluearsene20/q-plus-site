@@ -1,0 +1,23 @@
+# Render Blueprint : site statique (export Next.js), gratuit, servi par CDN.
+services:
+  - type: web
+    name: q-plus
+    runtime: static
+    buildCommand: npm ci && NEXT_OUTPUT=export npm run build
+    staticPublishPath: out
+    pullRequestPreviewsEnabled: false
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NEXT_PUBLIC_SITE_URL
+        value: https://q-plus.onrender.com
+    headers:
+      - path: /media/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+      - path: /_next/static/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff

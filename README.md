@@ -16,7 +16,7 @@ Aperçu statique autonome (dossier `preview/`, hébergeable n'importe où, même
 node scripts/build-preview.mjs
 ```
 
-Déploiement conseillé : Vercel (zéro configuration pour Next.js). Définir `NEXT_PUBLIC_SITE_URL` (ex. `https://qplus.ci`) pour le sitemap, le robots.txt et les métadonnées.
+Hébergement : Render, en site statique (fichier `render.yaml` : build `NEXT_OUTPUT=export npm run build`, dossier publié `out/`). Dans Render : New → Blueprint → choisir le dépôt GitHub. Vercel fonctionne aussi sans configuration. Définir `NEXT_PUBLIC_SITE_URL` (ex. `https://qplus.ci`) pour le sitemap, le robots.txt et les métadonnées.
 
 ## Stack
 
