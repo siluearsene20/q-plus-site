@@ -20,28 +20,41 @@ import {
 // Tailles courantes du prêt-à-porter homme : la grille réelle reste à confirmer par la marque.
 const SIZES = ["S", "M", "L", "XL", "XXL"];
 
-export function CategoryCards() {
+export function CategoryCards({ shop }: { shop?: boolean }) {
+  const H = shop ? "h1" : "h2";
   return (
     <section
       aria-labelledby="categories-title"
-      className="relative z-10 bg-noir px-[var(--gutter)] pb-6 pt-20 text-ivory md:pt-28"
+      className={`relative z-10 bg-noir px-[var(--gutter)] pb-6 text-ivory ${shop ? "pt-32 md:pt-40" : "pt-20 md:pt-28"}`}
     >
       <div className="flex items-end justify-between gap-6">
         <div>
-          <p className="label text-gold">La boutique</p>
-          <h2
-            id="categories-title"
-            className="display mt-4 text-[clamp(2.2rem,4.5vw,3.8rem)]"
-          >
-            Nos <em className="text-champagne">catégories</em>
-          </h2>
+          <p className="label text-gold">{shop ? "Q+ · Elevate your style" : "La boutique"}</p>
+          <H id="categories-title" className="display mt-4 text-[clamp(2.2rem,4.5vw,3.8rem)]">
+            {shop ? (
+              <>
+                La <em className="text-champagne">boutique</em>
+              </>
+            ) : (
+              <>
+                Nos <em className="text-champagne">catégories</em>
+              </>
+            )}
+          </H>
+          {shop && (
+            <p className="mt-4 max-w-md text-sm leading-relaxed text-ivory/65">
+              Choisissez une catégorie ou commandez directement une pièce ci-dessous.
+            </p>
+          )}
         </div>
-        <Link
-          href="/collections"
-          className="label hidden border-b border-gold/60 pb-1 text-champagne hover:text-ivory md:inline"
-        >
-          Toutes les collections
-        </Link>
+        {!shop && (
+          <Link
+            href="/collections"
+            className="label hidden border-b border-gold/60 pb-1 text-champagne hover:text-ivory md:inline"
+          >
+            Toutes les collections
+          </Link>
+        )}
       </div>
 
       <ul className="mt-10 grid grid-cols-2 gap-3 md:gap-5 lg:grid-cols-4">
@@ -87,12 +100,15 @@ export function CategoryCards() {
   );
 }
 
-export function ProductCards({ collection }: { collection?: CollectionSlug }) {
+export function ProductCards({ collection, shop }: { collection?: CollectionSlug; shop?: boolean }) {
   const [order, setOrder] = useState<ShowcaseItem | null>(null);
+  const [filter, setFilter] = useState<CollectionSlug | null>(null);
   const items = collection
     ? showcase.filter((p) => p.collection === collection)
-    : showcase.filter((p) => !p.upcoming);
-  if (!items.length) return null;
+    : shop
+      ? showcase.filter((p) => !filter || p.collection === filter)
+      : showcase.filter((p) => !p.upcoming);
+  if (!items.length && !shop) return null;
   return (
     <section
       aria-labelledby="pieces-title"
@@ -108,12 +124,34 @@ export function ProductCards({ collection }: { collection?: CollectionSlug }) {
             Les <em className="text-champagne">pièces</em>
           </h2>
         </div>
-        <p className="label text-ivory/55">
+        <p className="label text-ivory/55" aria-live="polite">
           {items.length} {items.length > 1 ? "pièces" : "pièce"}
         </p>
       </div>
 
-      <ul className={`mt-8 grid grid-cols-2 gap-x-3 gap-y-10 md:grid-cols-3 md:gap-x-5 ${collection ? "xl:gap-x-8" : "xl:grid-cols-5"}`}>
+      {shop && (
+        <div role="group" aria-label="Filtrer par catégorie" className="mt-6 flex flex-wrap gap-2">
+          {[null, ...collections.map((c) => c.slug)].map((slug) => {
+            const c = collections.find((x) => x.slug === slug);
+            const n = showcase.filter((p) => !slug || p.collection === slug).length;
+            return (
+              <button
+                key={slug ?? "tout"}
+                type="button"
+                aria-pressed={filter === slug}
+                onClick={() => setFilter(slug)}
+                className={`label border px-4 py-2 transition-colors ${
+                  filter === slug ? "border-gold bg-gold text-noir" : "border-ivory/20 text-ivory/75 hover:border-champagne"
+                }`}
+              >
+                {c ? c.title : "Tout"} <span className="opacity-60">({n})</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      <ul className={`mt-8 grid grid-cols-2 gap-x-3 gap-y-10 md:grid-cols-3 md:gap-x-5 ${collection ? "xl:gap-x-8" : shop ? "xl:grid-cols-4" : "xl:grid-cols-5"}`}>
         {items.map((p) => (
           <li key={p.id} className="group flex flex-col">
             <div className="relative aspect-[4/5] overflow-hidden bg-ivory">
@@ -158,7 +196,7 @@ export function ProductCards({ collection }: { collection?: CollectionSlug }) {
               >
                 {p.upcoming ? "Précommander" : "Commander"}
               </button>
-              {!collection && (
+              {!collection && !p.upcoming && (
                 <Link
                   href={`/collections/${p.collection}`}
                   aria-label={`Voir la collection ${p.collection}`}

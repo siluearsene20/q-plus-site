@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
-import { CollectionShowcase } from "@/components/sections/EditorialSections";
 import { ProductGrid } from "@/components/shop/ProductGrid";
-import { ProductCards } from "@/components/shop/ShopCards";
+import { CategoryCards, ProductCards } from "@/components/shop/ShopCards";
 import { getProducts } from "@/lib/catalog";
 
 export const metadata: Metadata = {
-  title: "Collections",
+  title: "Boutique",
   description: "Les collections Q+ : polos, chemises, t-shirts et tricots. Smart casual premium.",
   alternates: { canonical: "/collections" },
 };
@@ -13,10 +12,9 @@ export const metadata: Metadata = {
 export default function CollectionsPage() {
   const products = getProducts();
   return (
-    <div className="bg-ivory pt-16 text-ink md:pt-20">
-      <h1 className="sr-only">Collections Q+</h1>
-      <CollectionShowcase />
-      {products.length ? <ProductGrid products={products} /> : <ProductCards />}
+    <div className="bg-noir text-ivory">
+      <CategoryCards shop />
+      {products.length ? <ProductGrid products={products} /> : <ProductCards shop />}
     </div>
   );
 }
