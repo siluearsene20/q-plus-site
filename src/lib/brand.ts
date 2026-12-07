@@ -6,7 +6,16 @@
 export const brand = {
   name: "Q+",
   tagline: "Elevate your style",
-  categories: ["Polos", "Chemises", "Tricots"] as const,
+  categories: ["Polos", "Chemises", "T-shirts", "Tricots"] as const,
+  /**
+   * Où partent les commandes. À renseigner (variables d'environnement sur
+   * Render) : numéro WhatsApp au format international sans « + » ni espaces,
+   * et/ou adresse e-mail. Sans valeur, le bouton propose de copier la commande.
+   */
+  order: {
+    whatsapp: process.env.NEXT_PUBLIC_ORDER_WHATSAPP ?? "",
+    email: process.env.NEXT_PUBLIC_ORDER_EMAIL ?? "",
+  },
   positioning: "Smart casual premium",
   founder: "Fondée par un professionnel des technologies de l'information et de la communication.",
   siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "https://qplus.example",
