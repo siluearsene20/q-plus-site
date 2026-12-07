@@ -1,6 +1,7 @@
 import { CinematicVideoHero } from "@/components/video/CinematicVideoHero";
 import { StoryChapters } from "@/components/sections/StoryChapters";
 import { ColorStudio } from "@/components/shop/ColorStudio";
+import { CategoryCards, ProductCards } from "@/components/shop/ShopCards";
 import { CollectionShowcase, DiscoverSection, HouseSection, LookbookSection } from "@/components/sections/EditorialSections";
 import { QLink as Link } from "@/components/layout/QLink";
 
@@ -15,6 +16,8 @@ export default function Home() {
         Aller directement aux collections
       </Link>
       <CinematicVideoHero />
+      <CategoryCards />
+      <ProductCards />
       <StoryChapters />
       <ColorStudio />
       <LookbookSection />
