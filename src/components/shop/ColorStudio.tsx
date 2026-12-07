@@ -2,6 +2,16 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { asset } from "@/lib/asset";
+import { QLink as Link } from "@/components/layout/QLink";
+import { getPiece } from "@/lib/pieces";
+import { useOrder } from "./Order";
+
+/** fiche produit correspondant au produit et au coloris affichés */
+const PIECE_FOR: Record<string, Record<string, string>> = {
+  polo: { Noir: "polo-noir", "Vert forêt": "polo-vert-foret", Beige: "polo-beige", _: "polo-beige" },
+  chemise: { _: "chemise-rayee" },
+  tshirt: { _: "tshirt-noir" },
+};
 
 /**
  * Atelier couleur : les visuels sans mannequin (polo beige, chemise rayée,
@@ -212,6 +222,16 @@ export function ColorStudio({ id = "atelier-couleur", initial = "polo" }: { id?:
     paint(canvas.current, src, body.hex, thread.hex);
   }, [ready, key, body, thread, showOriginal]);
 
+  const order = useOrder();
+  const pieceSlug = (body.real && PIECE_FOR[prod][body.name]) || PIECE_FOR[prod]._;
+  const piece = getPiece(pieceSlug)!;
+  const threadName = thread.name.replace(" (d'origine)", "").toLowerCase();
+  const askColor = () =>
+    order({
+      piece,
+      customColor: simulated || thread.hex ? `${P.label} ${body.name.toLowerCase()}${simulated ? ` (${body.hex})` : ""}, broderie ${threadName}` : undefined,
+    });
+
   const realSrc = asset(`/mockup/${prod}-${P.original}-${side}.webp`);
 
   return (
@@ -270,7 +290,10 @@ export function ColorStudio({ id = "atelier-couleur", initial = "polo" }: { id?:
 
           <fieldset className="mt-8">
             <legend className="label text-champagne/80">Autres teintes, en simulation</legend>
-            <div className="mt-4 flex flex-wrap items-center gap-3">
+            <p className="mt-2 text-xs leading-relaxed text-ivory/55">
+              Rendus numériques : ces coloris ne sont pas forcément disponibles. Vous pouvez en faire la demande.
+            </p>
+            <div className="mt-4 flex flex-wrap items-start gap-3">
               {SIMULATED.map((s) => (
                 <SwatchButton key={s.name} s={s} active={body.name === s.name && !body.real} onClick={() => setBody(s)} />
               ))}
@@ -323,7 +346,12 @@ export function ColorStudio({ id = "atelier-couleur", initial = "polo" }: { id?:
                 className="h-auto max-h-[82%] w-auto max-w-[88%] drop-shadow-[0_30px_40px_rgba(0,0,0,.6)]"
               />
             )}
-            {ready !== key && !showOriginal && <p className="label absolute text-ivory/50">Préparation de la teinte…</p>}
+            {ready !== key && !showOriginal && (
+              <p className="label absolute inset-[18%] grid animate-pulse place-items-center bg-ivory/5 text-ivory/50">Préparation de la teinte…</p>
+            )}
+            {(simulated || (!!thread.hex && !showOriginal)) && (
+              <span className="label absolute left-4 top-4 border border-champagne/70 bg-noir/80 px-3 py-1.5 text-champagne">Simulation</span>
+            )}
           </div>
           <figcaption className="mt-4 flex items-center justify-between gap-4 text-sm">
             <span className="text-ivory/85">
@@ -333,6 +361,17 @@ export function ColorStudio({ id = "atelier-couleur", initial = "polo" }: { id?:
               {status}
             </span>
           </figcaption>
+          <div className="mt-6 grid gap-3 sm:grid-cols-2">
+            <button type="button" onClick={askColor} className="label min-h-12 bg-gold px-4 text-noir transition-colors hover:bg-champagne">
+              {simulated || thread.hex ? "Demander ce coloris" : "Commander ce coloris"}
+            </button>
+            <Link
+              href={`/produits/${pieceSlug}`}
+              className="label inline-flex min-h-12 items-center justify-center border border-ivory/30 px-4 text-ivory/85 hover:border-champagne hover:text-champagne"
+            >
+              Voir la fiche produit
+            </Link>
+          </div>
         </figure>
       </div>
     </section>
@@ -341,16 +380,15 @@ export function ColorStudio({ id = "atelier-couleur", initial = "polo" }: { id?:
 
 function SwatchButton({ s, active, onClick }: { s: Swatch; active: boolean; onClick: () => void }) {
   return (
-    <button
-      type="button"
-      aria-pressed={active}
-      aria-label={s.name}
-      title={s.name}
-      onClick={onClick}
-      className={`h-10 w-10 rounded-full border transition-transform ${
-        active ? "scale-110 border-champagne ring-1 ring-champagne ring-offset-2 ring-offset-noir" : "border-ivory/25 hover:scale-105"
-      }`}
-      style={{ background: s.hex }}
-    />
+    <button type="button" aria-pressed={active} onClick={onClick} className="group flex w-16 flex-col items-center gap-2">
+      <span
+        aria-hidden
+        className={`block h-11 w-11 rounded-full border transition-transform ${
+          active ? "scale-110 border-champagne ring-1 ring-champagne ring-offset-2 ring-offset-noir" : "border-ivory/25 group-hover:scale-105"
+        }`}
+        style={{ background: s.hex }}
+      />
+      <span className={`text-center text-[0.7rem] leading-tight ${active ? "text-champagne" : "text-ivory/65"}`}>{s.name}</span>
+    </button>
   );
 }

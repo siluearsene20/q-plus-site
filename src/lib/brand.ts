@@ -16,6 +16,12 @@ export const brand = {
     whatsapp: process.env.NEXT_PUBLIC_ORDER_WHATSAPP ?? "",
     email: process.env.NEXT_PUBLIC_ORDER_EMAIL ?? "",
   },
+  /** Réseaux sociaux : affichés seulement s'ils sont renseignés (URL complètes). */
+  social: [
+    { name: "Instagram", url: process.env.NEXT_PUBLIC_INSTAGRAM_URL ?? "" },
+    { name: "TikTok", url: process.env.NEXT_PUBLIC_TIKTOK_URL ?? "" },
+    { name: "Facebook", url: process.env.NEXT_PUBLIC_FACEBOOK_URL ?? "" },
+  ].filter((s) => s.url),
   positioning: "Smart casual premium",
   founder: "Fondée par un professionnel des technologies de l'information et de la communication.",
   siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "https://qplus.example",

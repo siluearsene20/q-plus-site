@@ -23,6 +23,7 @@ export function Header() {
 
   useEffect(() => setOpen(false), [pathname]);
   useEffect(() => {
+    document.documentElement.style.overflow = open ? "hidden" : "";
     if (!open) return;
     const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     window.addEventListener("keydown", esc);
@@ -32,7 +33,7 @@ export function Header() {
   return (
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-colors duration-500 ${
-        scrolled ? (isHome ? "bg-gradient-to-b from-noir/90 via-noir/50 to-transparent" : "bg-noir/85 backdrop-blur-md") : "bg-transparent"
+        open ? "bg-noir" : scrolled ? "border-b border-gold/15 bg-noir/85 backdrop-blur-md" : "bg-gradient-to-b from-noir/70 to-transparent"
       }`}
     >
       <div className="grid h-16 grid-cols-3 items-center px-[var(--gutter)] md:h-20">
@@ -62,10 +63,17 @@ export function Header() {
         </Link>
 
         <nav aria-label="Navigation secondaire" className="flex items-center justify-self-end gap-8">
-          <Link href="/#maison" className="link-couture label hidden text-ivory/85 hover:text-champagne md:inline-flex">
+          <Link href="/#maison" className="link-couture label hidden text-ivory/85 hover:text-champagne lg:inline-flex">
             La maison
           </Link>
-          <Link href="/collections" className="link-couture label text-ivory/85 hover:text-champagne">
+          <Link href="/contact" className="link-couture label hidden text-ivory/85 hover:text-champagne lg:inline-flex">
+            Contact
+          </Link>
+          <Link
+            href="/collections"
+            aria-current={pathname === "/collections" ? "page" : undefined}
+            className="label border border-gold/70 px-3 py-2.5 text-champagne transition-colors hover:bg-gold hover:text-noir md:px-4"
+          >
             Boutique
           </Link>
         </nav>
@@ -74,23 +82,41 @@ export function Header() {
       <div
         id="menu-mobile"
         hidden={!open}
-        className="h-[calc(100svh-4rem)] border-t border-gold/30 bg-noir px-[var(--gutter)] pt-10 md:hidden"
+        className="h-[calc(100svh-4rem)] overflow-y-auto border-t border-gold/30 bg-noir px-[var(--gutter)] pb-10 pt-8 md:hidden"
       >
-        <ul className="space-y-6">
-          {collections.map((c) => (
-            <li key={c.slug}>
-              <Link href={`/collections/${c.slug}`} className="display flex items-baseline gap-4 text-5xl text-ivory">
-                <span className="label text-gold">{c.index}</span>
-                {c.title}
+        <nav aria-label="Menu mobile">
+          <Link href="/collections" className="label flex min-h-12 items-center justify-between border border-gold/60 px-4 text-champagne">
+            Toute la boutique <span aria-hidden>→</span>
+          </Link>
+          <ul className="mt-8 divide-y divide-gold/15">
+            {collections.map((c) => (
+              <li key={c.slug}>
+                <Link href={`/collections/${c.slug}`} className="flex items-baseline gap-4 py-4">
+                  <span className="label w-6 text-gold">{c.index}</span>
+                  <span className="display text-[2.6rem] leading-none text-ivory">{c.title}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <ul className="mt-8 flex flex-wrap gap-x-8 gap-y-4">
+            <li>
+              <Link href="/#maison" className="label inline-flex min-h-11 items-center text-ivory/80">
+                La maison
               </Link>
             </li>
-          ))}
-          <li className="pt-6">
-            <Link href="/#maison" className="label text-champagne">
-              La maison
-            </Link>
-          </li>
-        </ul>
+            <li>
+              <Link href="/#atelier-couleur" className="label inline-flex min-h-11 items-center text-ivory/80">
+                Atelier couleur
+              </Link>
+            </li>
+            <li>
+              <Link href="/contact" className="label inline-flex min-h-11 items-center text-ivory/80">
+                Contact
+              </Link>
+            </li>
+          </ul>
+          <p className="label mt-10 text-gold/70">Q+ — Elevate your style</p>
+        </nav>
       </div>
     </header>
   );
