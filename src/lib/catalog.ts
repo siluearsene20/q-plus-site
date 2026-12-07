@@ -160,6 +160,8 @@ export interface ShowcaseItem {
   hex: string;
   front: Photo;
   back?: Photo;
+  /** pièce annoncée sans visuel : précommande, absente de l'accueil */
+  upcoming?: boolean;
 }
 
 const cut = (f: string, alt: string): Photo => ({ src: asset(`/mockup/${f}.webp`), alt });
@@ -175,6 +177,8 @@ export const showcase: ShowcaseItem[] = [
     front: cut("chemise-rayee-devant", "La chemise Q+ col mao rayée bleu et blanc, vue de face") },
   { id: "tshirt-noir", name: "T-shirt Q+", collection: "t-shirts", color: "Noir", hex: "#141414",
     front: cut("tshirt-noir-devant", "Le t-shirt Q+ noir, col rond, vu de face") },
+  { id: "tricot", name: "Tricot Q+", collection: "tricots", color: "Coloris à venir", hex: "#c9a45c", upcoming: true,
+    front: { src: asset("/brand/label.webp"), alt: "Le label brodé Q+ que portera le tricot" } },
 ];
 
 export function getCollection(slug: string) {
