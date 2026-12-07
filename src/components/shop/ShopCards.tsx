@@ -142,7 +142,6 @@ function OrderDialog({ item, onClose }: { item: ShowcaseItem | null; onClose: ()
   const ref = useRef<HTMLDialogElement>(null);
   const [size, setSize] = useState("M");
   const [qty, setQty] = useState(1);
-  const [name, setName] = useState("");
   const [copied, setCopied] = useState(false);
   const titleId = useId();
 
@@ -161,7 +160,6 @@ function OrderDialog({ item, onClose }: { item: ShowcaseItem | null; onClose: ()
         `• ${item.name}, coloris ${item.color}`,
         `• Taille : ${size}`,
         `• Quantité : ${qty}`,
-        name ? `Nom : ${name}` : "",
         "Merci de me confirmer le prix et la disponibilité.",
       ]
         .filter(Boolean)
@@ -210,7 +208,7 @@ function OrderDialog({ item, onClose }: { item: ShowcaseItem | null; onClose: ()
             </div>
           </fieldset>
 
-          <div className="mt-6 grid grid-cols-[auto_1fr] items-end gap-4">
+          <div className="mt-6">
             <label className="label flex flex-col gap-2 text-champagne/80">
               Quantité
               <input
@@ -220,16 +218,6 @@ function OrderDialog({ item, onClose }: { item: ShowcaseItem | null; onClose: ()
                 value={qty}
                 onChange={(e) => setQty(Math.max(1, Math.min(20, Number(e.target.value) || 1)))}
                 className="w-20 border border-ivory/25 bg-transparent px-3 py-2 text-base text-ivory"
-              />
-            </label>
-            <label className="label flex flex-col gap-2 text-champagne/80">
-              Votre nom (facultatif)
-              <input
-                type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                autoComplete="name"
-                className="border border-ivory/25 bg-transparent px-3 py-2 text-base normal-case tracking-normal text-ivory"
               />
             </label>
           </div>
