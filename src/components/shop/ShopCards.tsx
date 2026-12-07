@@ -1,36 +1,59 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { QLink as Link } from "@/components/layout/QLink";
-import { brand } from "@/lib/brand";
-import {
-  collections,
-  showcase,
-  type CollectionSlug,
-  type ShowcaseItem,
-} from "@/lib/catalog";
+import { collections, type Photo } from "@/lib/catalog";
+import { PRICE_LABEL, SIZES, models, pieces as allPieces, type Piece, type PieceType } from "@/lib/pieces";
+import { OrderButton } from "./Order";
 
-/**
- * Juste après la bannière : les catégories en cartes, puis les pièces en
- * cartes avec un bouton « Commander ». Aucun prix n'a été fourni par la
- * marque : la carte affiche « Prix sur demande » et la commande part en
- * message (WhatsApp ou e-mail) vers la maison.
- */
+/** Visuel détouré (fond ivoire, pièce entière) ou photo (cadrage plein). */
+export const isCutout = (p: Photo) => p.src.includes("mockup/");
 
-// Tailles courantes du prêt-à-porter homme : la grille réelle reste à confirmer par la marque.
-const SIZES = ["S", "M", "L", "XL", "XXL"];
+/** Image avec squelette de chargement. */
+export function PieceImage({
+  photo,
+  className = "",
+  priority = false,
+  decorative = false,
+}: {
+  photo: Photo;
+  className?: string;
+  priority?: boolean;
+  decorative?: boolean;
+}) {
+  const [loaded, setLoaded] = useState(false);
+  const cut = isCutout(photo);
+  return (
+    <span className={`absolute inset-0 block ${cut ? "bg-ivory" : "bg-graphite"} ${loaded ? "" : "animate-pulse"}`}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={photo.src}
+        alt={decorative ? "" : photo.alt}
+        loading={priority ? "eager" : "lazy"}
+        decoding="async"
+        ref={(el) => {
+          if (el?.complete && el.naturalWidth) setLoaded(true);
+        }}
+        onLoad={() => setLoaded(true)}
+        className={`absolute inset-0 h-full w-full transition-[opacity,transform] duration-700 ${
+          cut ? "object-contain p-[9%]" : "object-cover object-top"
+        } ${loaded ? "opacity-100" : "opacity-0"} ${className}`}
+      />
+    </span>
+  );
+}
 
 export function CategoryCards({ shop }: { shop?: boolean }) {
   const H = shop ? "h1" : "h2";
   return (
     <section
       aria-labelledby="categories-title"
-      className={`relative z-10 bg-noir px-[var(--gutter)] pb-6 text-ivory ${shop ? "pt-32 md:pt-40" : "pt-20 md:pt-28"}`}
+      className={`relative z-10 bg-noir px-[var(--gutter)] pb-6 text-ivory ${shop ? "pt-28 md:pt-36" : "pt-20 md:pt-28"}`}
     >
-      <div className="flex items-end justify-between gap-6">
+      <div className="flex flex-wrap items-end justify-between gap-6">
         <div>
           <p className="label text-gold">{shop ? "Q+ · Elevate your style" : "La boutique"}</p>
-          <H id="categories-title" className="display mt-4 text-[clamp(2.2rem,4.5vw,3.8rem)]">
+          <H id="categories-title" className="display mt-4 text-[clamp(2.4rem,5vw,4.2rem)]">
             {shop ? (
               <>
                 La <em className="text-champagne">boutique</em>
@@ -42,17 +65,14 @@ export function CategoryCards({ shop }: { shop?: boolean }) {
             )}
           </H>
           {shop && (
-            <p className="mt-4 max-w-md text-sm leading-relaxed text-ivory/65">
-              Choisissez une catégorie ou commandez directement une pièce ci-dessous.
+            <p className="mt-4 max-w-md text-[0.95rem] leading-relaxed text-ivory/70">
+              Choisissez une catégorie, ouvrez une fiche pour découvrir la pièce, puis envoyez votre demande de commande.
             </p>
           )}
         </div>
         {!shop && (
-          <Link
-            href="/collections"
-            className="label hidden border-b border-gold/60 pb-1 text-champagne hover:text-ivory md:inline"
-          >
-            Toutes les collections
+          <Link href="/collections" className="link-couture label text-champagne">
+            Toute la boutique
           </Link>
         )}
       </div>
@@ -61,34 +81,30 @@ export function CategoryCards({ shop }: { shop?: boolean }) {
         {collections.map((c) => {
           const img = c.packshots[0] ?? c.cover;
           const soon = c.packshots.length === 0;
+          const n = allPieces.filter((p) => models[p.model].collection === c.slug && !p.upcoming).length;
           return (
             <li key={c.slug}>
               <Link
                 href={`/collections/${c.slug}`}
-                className="group relative block aspect-[4/5] overflow-hidden border border-gold/25 bg-graphite transition-colors hover:border-champagne"
+                className="group relative block aspect-[4/5] overflow-hidden border border-gold/25 bg-graphite transition-colors duration-500 hover:border-champagne focus-visible:border-champagne"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={img.src}
                   alt=""
                   loading="lazy"
-                  className={`absolute inset-0 h-full w-full transition-transform duration-700 group-hover:scale-105 ${
-                    soon ? "object-cover opacity-60" : "object-cover"
-                  }`}
+                  className={`absolute inset-0 h-full w-full object-cover transition-transform duration-[1.2s] ease-out group-hover:scale-[1.04] ${soon ? "opacity-60" : ""}`}
                 />
-                <span
-                  className="absolute inset-0 bg-gradient-to-t from-noir via-noir/10 to-transparent"
-                  aria-hidden
-                />
+                <span className="absolute inset-0 bg-gradient-to-t from-noir via-noir/20 to-transparent" aria-hidden />
                 <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4 md:p-6">
                   <span>
-                    <span className="label block text-gold">{c.index}</span>
-                    <span className="display mt-1 block text-2xl md:text-4xl">
-                      {c.title}
+                    <span className="label block text-gold">
+                      {c.index} · {soon ? "Bientôt" : `${n} ${n > 1 ? "pièces" : "pièce"}`}
                     </span>
+                    <span className="display mt-1 block text-[1.7rem] leading-none md:text-4xl">{c.title}</span>
                   </span>
-                  <span className="label shrink-0 text-champagne transition-transform group-hover:translate-x-1">
-                    {soon ? "Bientôt" : "Découvrir →"}
+                  <span aria-hidden className="label shrink-0 text-champagne transition-transform duration-500 group-hover:translate-x-1">
+                    →
                   </span>
                 </span>
               </Link>
@@ -100,276 +116,234 @@ export function CategoryCards({ shop }: { shop?: boolean }) {
   );
 }
 
-export function ProductCards({ collection, shop }: { collection?: CollectionSlug; shop?: boolean }) {
-  const [order, setOrder] = useState<ShowcaseItem | null>(null);
-  const [filter, setFilter] = useState<CollectionSlug | null>(null);
-  const items = collection
-    ? showcase.filter((p) => p.collection === collection)
-    : shop
-      ? showcase.filter((p) => !filter || p.collection === filter)
-      : showcase.filter((p) => !p.upcoming);
-  if (!items.length && !shop) return null;
+export function PieceCard({ piece, priority }: { piece: Piece; priority?: boolean }) {
+  const model = models[piece.model];
+  const [front, back] = piece.gallery;
+  const href = `/produits/${piece.slug}`;
   return (
-    <section
-      aria-labelledby="pieces-title"
-      className="relative z-10 bg-noir px-[var(--gutter)] pb-24 pt-16 text-ivory md:pb-32"
-    >
+    <article className="group flex h-full flex-col" aria-labelledby={`t-${piece.slug}`}>
+      <Link href={href} className="relative block aspect-[4/5] overflow-hidden" tabIndex={-1} aria-hidden>
+        <PieceImage photo={front} priority={priority} decorative className={back ? "group-hover:opacity-0" : "group-hover:scale-[1.03]"} />
+        {back && (
+          <span className="absolute inset-0 opacity-0 transition-opacity duration-700 group-hover:opacity-100">
+            <PieceImage photo={back} decorative />
+          </span>
+        )}
+        <span className="label absolute left-3 top-3 bg-noir/90 px-2 py-1 text-[0.62rem] text-champagne">
+          {piece.upcoming ? "Bientôt" : model.type}
+        </span>
+      </Link>
+
+      <div className="flex flex-1 flex-col pt-5">
+        <div className="flex items-baseline justify-between gap-4">
+          <h3 id={`t-${piece.slug}`} className="display text-[1.65rem] leading-tight">
+            <Link href={href} className="hover:text-champagne focus-visible:text-champagne">
+              {model.name}
+            </Link>
+          </h3>
+          <p className="label shrink-0 text-champagne">{PRICE_LABEL}</p>
+        </div>
+        <p className="mt-2 flex items-center gap-2 text-[0.95rem] text-ivory/85">
+          <span className="inline-block h-3 w-3 shrink-0 rounded-full border border-ivory/30" style={{ background: piece.hex }} aria-hidden />
+          {piece.color}
+        </p>
+        <p className="mt-1 text-sm text-ivory/60">{piece.highlight}</p>
+
+        <div className="mt-auto grid grid-cols-[1.4fr_1fr] gap-2 pt-6">
+          <Link href={href} className="label bg-gold px-3 py-3.5 text-center text-noir transition-colors hover:bg-champagne">
+            Voir le produit
+          </Link>
+          <OrderButton
+            piece={piece}
+            className="label border border-ivory/30 px-3 py-3.5 text-ivory/90 transition-colors hover:border-champagne hover:text-champagne"
+          />
+        </div>
+      </div>
+    </article>
+  );
+}
+
+type Sort = "nouveaute" | "couleur" | "disponibilite";
+
+/** Grille de pièces avec filtres (type, couleur, taille), tri et nombre de résultats. */
+export function PieceGrid({
+  pieces = allPieces,
+  title = "Les pièces",
+  eyebrow = "Commander",
+  showType = true,
+}: {
+  pieces?: Piece[];
+  title?: string;
+  eyebrow?: string;
+  showType?: boolean;
+}) {
+  const [type, setType] = useState<PieceType | null>(null);
+  const [color, setColor] = useState<string | null>(null);
+  const [size, setSize] = useState<string | null>(null);
+  const [sort, setSort] = useState<Sort>("nouveaute");
+  const [showFilters, setShowFilters] = useState(false);
+
+  const types = useMemo(() => [...new Set(pieces.map((p) => models[p.model].type))], [pieces]);
+  const colors = useMemo(() => [...new Map(pieces.filter((p) => !p.upcoming).map((p) => [p.color, p.hex])).entries()], [pieces]);
+
+  const list = useMemo(() => {
+    const l = pieces.filter(
+      (p) =>
+        (!type || models[p.model].type === type) &&
+        (!color || p.color === color) &&
+        // la grille de tailles est commune ; une pièce à venir n'a pas encore de taille
+        (!size || !p.upcoming),
+    );
+    const by: Record<Sort, (a: Piece, b: Piece) => number> = {
+      nouveaute: (a, b) => b.added - a.added,
+      couleur: (a, b) => a.color.localeCompare(b.color, "fr"),
+      disponibilite: (a, b) => Number(!!a.upcoming) - Number(!!b.upcoming) || b.added - a.added,
+    };
+    return [...l].sort(by[sort]);
+  }, [pieces, type, color, size, sort]);
+
+  const active = type || color || size;
+  const reset = () => {
+    setType(null);
+    setColor(null);
+    setSize(null);
+  };
+  const chip = (on: boolean) =>
+    `label min-h-11 border px-4 py-2 transition-colors ${on ? "border-gold bg-gold text-noir" : "border-ivory/20 text-ivory/80 hover:border-champagne"}`;
+  const legend = "label mb-2 w-full text-ivory/50 md:float-left md:mb-0 md:mr-4 md:w-20 md:pt-3.5";
+
+  return (
+    <section aria-labelledby="pieces-title" className="relative z-10 bg-noir px-[var(--gutter)] pb-24 pt-16 text-ivory md:pb-32">
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-gold/30 pb-6">
         <div>
-          <p className="label text-gold">Commander</p>
-          <h2
-            id="pieces-title"
-            className="display mt-4 text-[clamp(2.2rem,4.5vw,3.8rem)]"
-          >
-            Les <em className="text-champagne">pièces</em>
+          <p className="label text-gold">{eyebrow}</p>
+          <h2 id="pieces-title" className="display mt-4 text-[clamp(2.4rem,5vw,4.2rem)]">
+            {title}
           </h2>
         </div>
-        <p className="label text-ivory/55" aria-live="polite">
-          {items.length} {items.length > 1 ? "pièces" : "pièce"}
-        </p>
+        <label className="label flex items-center gap-3 text-ivory/70">
+          Trier
+          <select
+            value={sort}
+            onChange={(e) => setSort(e.target.value as Sort)}
+            className="min-h-11 border border-ivory/25 bg-noir px-3 py-2 text-ivory focus:border-champagne"
+          >
+            <option value="nouveaute">Nouveautés</option>
+            <option value="couleur">Couleur</option>
+            <option value="disponibilite">Disponibilité</option>
+          </select>
+        </label>
       </div>
 
-      {shop && (
-        <div role="group" aria-label="Filtrer par catégorie" className="mt-6 flex flex-wrap gap-2">
-          {[null, ...collections.map((c) => c.slug)].map((slug) => {
-            const c = collections.find((x) => x.slug === slug);
-            const n = showcase.filter((p) => !slug || p.collection === slug).length;
-            return (
-              <button
-                key={slug ?? "tout"}
-                type="button"
-                aria-pressed={filter === slug}
-                onClick={() => setFilter(slug)}
-                className={`label border px-4 py-2 transition-colors ${
-                  filter === slug ? "border-gold bg-gold text-noir" : "border-ivory/20 text-ivory/75 hover:border-champagne"
-                }`}
-              >
-                {c ? c.title : "Tout"} <span className="opacity-60">({n})</span>
+      <button
+        type="button"
+        aria-expanded={showFilters}
+        aria-controls="filtres"
+        onClick={() => setShowFilters((v) => !v)}
+        className="label mt-6 flex min-h-12 w-full items-center justify-between border border-ivory/25 px-4 text-ivory md:hidden"
+      >
+        Filtres{active ? " · actifs" : ""} <span aria-hidden>{showFilters ? "−" : "+"}</span>
+      </button>
+      <div id="filtres" className={`mt-6 space-y-4 ${showFilters ? "" : "hidden md:block"}`} role="group" aria-label="Filtres">
+        {showType && types.length > 1 && (
+          <fieldset className="flex flex-wrap items-center gap-2">
+            <legend className={legend}>Type</legend>
+            <button type="button" aria-pressed={!type} onClick={() => setType(null)} className={chip(!type)}>
+              Tout
+            </button>
+            {types.map((t) => (
+              <button key={t} type="button" aria-pressed={type === t} onClick={() => setType(type === t ? null : t)} className={chip(type === t)}>
+                {t}s
               </button>
-            );
-          })}
+            ))}
+          </fieldset>
+        )}
+        {colors.length > 1 && (
+          <fieldset className="flex flex-wrap items-center gap-2">
+            <legend className={legend}>Couleur</legend>
+            {colors.map(([c, hex]) => (
+              <button
+                key={c}
+                type="button"
+                aria-pressed={color === c}
+                onClick={() => setColor(color === c ? null : c)}
+                className={`${chip(color === c)} flex items-center gap-2`}
+              >
+                <span className="inline-block h-3 w-3 rounded-full border border-ivory/40" style={{ background: hex }} aria-hidden />
+                {c}
+              </button>
+            ))}
+          </fieldset>
+        )}
+        <fieldset className="flex flex-wrap items-center gap-2">
+          <legend className={legend}>Taille</legend>
+          {SIZES.map((s) => (
+            <button key={s} type="button" aria-pressed={size === s} onClick={() => setSize(size === s ? null : s)} className={`${chip(size === s)} min-w-12`}>
+              {s}
+            </button>
+          ))}
+        </fieldset>
+        <div className="flex min-h-11 items-center justify-between gap-4 pt-2">
+          <p className="label hidden text-ivory/60 md:block" aria-live="polite">
+            {list.length} {list.length > 1 ? "résultats" : "résultat"}
+          </p>
+          {active && (
+            <button type="button" onClick={reset} className="label min-h-11 text-champagne underline-offset-4 hover:underline">
+              Effacer les filtres
+            </button>
+          )}
+        </div>
+      </div>
+
+      <p className="label mt-4 text-ivory/60 md:hidden">
+        {list.length} {list.length > 1 ? "résultats" : "résultat"}
+      </p>
+      {list.length ? (
+        <ul className="mt-10 grid grid-cols-1 gap-x-8 gap-y-16 sm:grid-cols-2 lg:grid-cols-3">
+          {list.map((p, i) => (
+            <li key={p.slug}>
+              <PieceCard piece={p} priority={i < 3} />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <div className="mx-auto max-w-md py-24 text-center">
+          <div className="rule-diamond mx-auto max-w-[10rem] text-gold/60">
+            <i />
+          </div>
+          <p className="lede mt-8">Aucune pièce ne correspond à ces filtres.</p>
+          <button type="button" onClick={reset} className="label mt-6 border border-gold px-5 py-3 text-champagne hover:bg-gold hover:text-noir">
+            Voir toutes les pièces
+          </button>
         </div>
       )}
-
-      <ul className={`mt-8 grid grid-cols-2 gap-x-3 gap-y-10 md:grid-cols-3 md:gap-x-5 ${collection ? "xl:gap-x-8" : shop ? "xl:grid-cols-4" : "xl:grid-cols-5"}`}>
-        {items.map((p) => (
-          <li key={p.id} className="group flex flex-col">
-            <div className="relative aspect-[4/5] overflow-hidden bg-ivory">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={p.front.src}
-                alt={p.front.alt}
-                loading="lazy"
-                className={`absolute inset-0 h-full w-full transition-all duration-500 ${
-                  p.upcoming ? "object-cover" : "object-contain p-[8%]"
-                } ${p.back ? "group-hover:opacity-0" : "group-hover:scale-105"}`}
-              />
-              {p.back && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={p.back.src}
-                  alt=""
-                  loading="lazy"
-                  className="absolute inset-0 h-full w-full object-contain p-[8%] opacity-0 transition-opacity duration-500 group-hover:opacity-100"
-                />
-              )}
-              <span className="label absolute left-3 top-3 bg-noir px-2 py-1 text-[0.6rem] text-champagne">
-                {p.upcoming ? "Bientôt" : "Q+ brodé or"}
-              </span>
-            </div>
-            <h3 className="mt-4 text-sm font-medium uppercase tracking-[0.14em]">
-              {p.name} <span className="text-ivory/60">· {p.color}</span>
-            </h3>
-            <p className="mt-2 flex items-center gap-2 text-sm text-ivory/65">
-              <span
-                className="inline-block h-3 w-3 rounded-full border border-ivory/30"
-                style={{ background: p.hex }}
-                aria-hidden
-              />
-              Prix sur demande
-            </p>
-            <div className="mt-auto flex gap-2 pt-4">
-              <button
-                type="button"
-                onClick={() => setOrder(p)}
-                className="label flex-1 bg-gold px-3 py-3 text-noir transition-colors hover:bg-champagne"
-              >
-                {p.upcoming ? "Précommander" : "Commander"}
-              </button>
-              {!collection && !p.upcoming && (
-                <Link
-                  href={`/collections/${p.collection}`}
-                  aria-label={`Voir la collection ${p.collection}`}
-                  className="label border border-ivory/25 px-3 py-3 text-ivory/80 hover:border-champagne hover:text-champagne"
-                >
-                  Voir
-                </Link>
-              )}
-            </div>
-          </li>
-        ))}
-      </ul>
-
-      <OrderDialog item={order} onClose={() => setOrder(null)} />
     </section>
   );
 }
 
-function OrderDialog({
-  item,
-  onClose,
-}: {
-  item: ShowcaseItem | null;
-  onClose: () => void;
-}) {
-  const ref = useRef<HTMLDialogElement>(null);
-  const [size, setSize] = useState("M");
-  const [qty, setQty] = useState(1);
-  const [copied, setCopied] = useState(false);
-  const titleId = useId();
-
-  useEffect(() => {
-    const d = ref.current;
-    if (!d) return;
-    if (item && !d.open) {
-      setCopied(false);
-      d.showModal();
-    } else if (!item && d.open) d.close();
-  }, [item]);
-
-  const message = item
-    ? [
-        item.upcoming
-          ? "Bonjour Q+, je souhaite précommander :"
-          : "Bonjour Q+, je souhaite commander :",
-        item.upcoming
-          ? `• ${item.name}`
-          : `• ${item.name}, coloris ${item.color}`,
-        `• Taille : ${size}`,
-        `• Quantité : ${qty}`,
-        "Merci de me confirmer le prix et la disponibilité.",
-      ]
-        .filter(Boolean)
-        .join("\n")
-    : "";
-  const { whatsapp, email } = brand.order;
-
+/** Sélection courte pour l'accueil : les dernières pièces, sans filtres. */
+export function FeaturedPieces() {
+  const list = [...allPieces].filter((p) => !p.upcoming).sort((a, b) => b.added - a.added).slice(0, 6);
   return (
-    <dialog
-      ref={ref}
-      aria-labelledby={titleId}
-      onClose={onClose}
-      onClick={(e) => e.target === ref.current && onClose()}
-      className="m-auto w-[min(32rem,calc(100vw-2rem))] border border-gold/40 bg-noir p-0 text-ivory backdrop:bg-noir/80 backdrop:backdrop-blur-sm"
-    >
-      {item && (
-        <form
-          method="dialog"
-          className="p-6 md:p-8"
-          onSubmit={(e) => e.preventDefault()}
-        >
-          <div className="flex gap-5">
-            <div className="h-28 w-24 shrink-0 bg-ivory">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={item.front.src}
-                alt=""
-                className={`h-full w-full ${item.upcoming ? "object-cover" : "object-contain p-2"}`}
-              />
-            </div>
-            <div>
-              <p className="label text-gold">Commande</p>
-              <h3 id={titleId} className="display mt-2 text-2xl">
-                {item.name}
-              </h3>
-              <p className="mt-1 text-sm text-ivory/70">
-                {item.color} · Prix sur demande
-              </p>
-            </div>
-          </div>
-
-          <fieldset className="mt-6">
-            <legend className="label text-champagne/80">Taille</legend>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {SIZES.map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  aria-pressed={size === s}
-                  onClick={() => setSize(s)}
-                  className={`label h-10 min-w-12 border px-3 ${size === s ? "border-champagne bg-champagne text-noir" : "border-ivory/25 hover:border-ivory/60"}`}
-                >
-                  {s}
-                </button>
-              ))}
-            </div>
-          </fieldset>
-
-          <div className="mt-6">
-            <label className="label flex flex-col gap-2 text-champagne/80">
-              Quantité
-              <input
-                type="number"
-                min={1}
-                max={20}
-                value={qty}
-                onChange={(e) =>
-                  setQty(Math.max(1, Math.min(20, Number(e.target.value) || 1)))
-                }
-                className="w-20 border border-ivory/25 bg-transparent px-3 py-2 text-base text-ivory"
-              />
-            </label>
-          </div>
-
-          <div className="mt-8 flex flex-col gap-3">
-            {whatsapp && (
-              <a
-                href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(message)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="label bg-gold px-4 py-3 text-center text-noir hover:bg-champagne"
-              >
-                Commander sur WhatsApp
-              </a>
-            )}
-            {email && (
-              <a
-                href={`mailto:${email}?subject=${encodeURIComponent(`Commande ${item.name} ${item.color}`)}&body=${encodeURIComponent(message)}`}
-                className="label border border-gold px-4 py-3 text-center text-champagne hover:bg-gold hover:text-noir"
-              >
-                Commander par e-mail
-              </a>
-            )}
-            {!whatsapp && !email && (
-              <>
-                <button
-                  type="button"
-                  onClick={() =>
-                    navigator.clipboard?.writeText(message).then(
-                      () => setCopied(true),
-                      () => {},
-                    )
-                  }
-                  className="label bg-gold px-4 py-3 text-noir hover:bg-champagne"
-                >
-                  {copied ? "Commande copiée" : "Copier ma commande"}
-                </button>
-                <p className="text-xs text-ivory/55">
-                  La commande en ligne ouvre bientôt. Copiez votre demande pour
-                  l&apos;envoyer à la maison Q+.
-                </p>
-              </>
-            )}
-            <button
-              type="button"
-              onClick={onClose}
-              className="label py-2 text-ivory/60 hover:text-ivory"
-            >
-              Fermer
-            </button>
-          </div>
-        </form>
-      )}
-    </dialog>
+    <section id="pieces" aria-labelledby="featured-title" className="relative z-10 scroll-mt-20 bg-noir px-[var(--gutter)] pb-24 pt-16 text-ivory md:pb-32">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-gold/30 pb-6">
+        <div>
+          <p className="label text-gold">Les pièces</p>
+          <h2 id="featured-title" className="display mt-4 text-[clamp(2.4rem,5vw,4.2rem)]">
+            Choisir, <em className="text-champagne">commander</em>
+          </h2>
+        </div>
+        <Link href="/collections" className="link-couture label text-champagne">
+          Voir toute la boutique
+        </Link>
+      </div>
+      <ul className="mt-10 grid grid-cols-1 gap-x-8 gap-y-16 sm:grid-cols-2 lg:grid-cols-3">
+        {list.map((p) => (
+          <li key={p.slug}>
+            <PieceCard piece={p} />
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

@@ -147,40 +147,6 @@ export const collections: Collection[] = [
 
 export const products: Product[] = [];
 
-/**
- * Pièces présentées en cartes sur l'accueil (visuels sans mannequin).
- * Prix et tailles disponibles : pas encore fournis par la marque, d'où
- * « Prix sur demande » ; la commande part en message vers la maison.
- */
-export interface ShowcaseItem {
-  id: string;
-  name: string;
-  collection: CollectionSlug;
-  color: string;
-  hex: string;
-  front: Photo;
-  back?: Photo;
-  /** pièce annoncée sans visuel : précommande, absente de l'accueil */
-  upcoming?: boolean;
-}
-
-const cut = (f: string, alt: string): Photo => ({ src: asset(`/mockup/${f}.webp`), alt });
-
-export const showcase: ShowcaseItem[] = [
-  { id: "polo-noir", name: "Polo Q+", collection: "polos", color: "Noir", hex: "#161616",
-    front: cut("polo-noir-devant", "Le polo Q+ noir, vu de face"), back: cut("polo-noir-dos", "Le polo Q+ noir, vu de dos") },
-  { id: "polo-vert", name: "Polo Q+", collection: "polos", color: "Vert forêt", hex: "#173222",
-    front: cut("polo-vert-devant", "Le polo Q+ vert forêt, vu de face"), back: cut("polo-vert-dos", "Le polo Q+ vert forêt, vu de dos") },
-  { id: "polo-beige", name: "Polo Q+", collection: "polos", color: "Beige", hex: "#cdb79a",
-    front: cut("polo-beige-devant", "Le polo Q+ beige, vu de face"), back: cut("polo-beige-dos", "Le polo Q+ beige, vu de dos") },
-  { id: "chemise-rayee", name: "Chemise col mao Q+", collection: "chemises", color: "Rayée bleu", hex: "#8fa9cf",
-    front: cut("chemise-rayee-devant", "La chemise Q+ col mao rayée bleu et blanc, vue de face") },
-  { id: "tshirt-noir", name: "T-shirt Q+", collection: "t-shirts", color: "Noir", hex: "#141414",
-    front: cut("tshirt-noir-devant", "Le t-shirt Q+ noir, col rond, vu de face") },
-  { id: "tricot", name: "Tricot Q+", collection: "tricots", color: "Coloris à venir", hex: "#c9a45c", upcoming: true,
-    front: { src: asset("/brand/label.webp"), alt: "Le label brodé Q+ que portera le tricot" } },
-];
-
 export function getCollection(slug: string) {
   return collections.find((c) => c.slug === slug);
 }

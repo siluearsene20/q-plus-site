@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { QLink as Link } from "@/components/layout/QLink";
 import gsap from "gsap";
 import { useExperience } from "../experience/ScrollytellingProvider";
+import { collections } from "@/lib/catalog";
 import { brand } from "@/lib/brand";
 import { asset } from "@/lib/asset";
 
@@ -118,34 +119,46 @@ export function CinematicVideoHero() {
           {brand.name} — {brand.tagline}. Polos, chemises, t-shirts et tricots, smart casual premium.
         </h1>
 
-        <div className="hero-ui absolute inset-x-0 bottom-0 grid grid-cols-2 items-end gap-6 px-[var(--gutter)] pb-8 md:grid-cols-3 md:pb-10">
-          <p className="label text-champagne/90">
-            Polos <span className="text-gold">·</span> Chemises <span className="text-gold">·</span> Tricots
-          </p>
-          <p className="label hidden justify-self-center text-ivory/60 md:block" aria-hidden="true">
-            Faire défiler
-            <span className="mx-auto mt-3 block h-10 w-px origin-top animate-[pulse_2.4s_ease-in-out_infinite] bg-gold/70" />
-          </p>
-          <div className="flex items-center justify-self-end gap-5">
-            <button
-              type="button"
-              onClick={toggle}
-              className="label inline-flex h-11 min-w-11 items-center justify-center gap-2 text-ivory/80 hover:text-champagne"
-              aria-pressed={!playing}
-              aria-label={playing ? "Mettre le film en pause" : "Lire le film"}
-            >
-              <span aria-hidden="true" className="inline-block w-3 text-center">{playing ? "❙❙" : "▶"}</span>
-              <span className="hidden sm:inline">{playing ? "Pause" : "Lecture"}</span>
-            </button>
-            <Link href="/collections" className="link-couture label text-ivory">
-              Collections
-            </Link>
+        <div className="hero-ui absolute inset-x-0 bottom-0 bg-[linear-gradient(to_top,#0c0c0c_58%,rgba(12,12,12,.7)_82%,transparent)] px-[var(--gutter)] pb-7 pt-32 md:bg-[linear-gradient(to_top,rgba(12,12,12,.9),rgba(12,12,12,.45)_55%,transparent)] md:pb-10 md:pt-24">
+          <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+            <div>
+              <p className="label text-gold">Q+ — Elevate your style</p>
+              <p className="display mt-3 max-w-xl text-[clamp(2rem,4.6vw,3.6rem)] leading-[1.02] text-ivory">
+                Le smart casual, <em className="text-champagne">signé d&apos;or</em>.
+              </p>
+              <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-1" aria-label="Catégories">
+                {collections.map((c) => (
+                  <li key={c.slug}>
+                    <Link href={`/collections/${c.slug}`} className="label inline-flex min-h-10 items-center text-ivory/80 hover:text-champagne">
+                      {c.title}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+              <Link href="/collections" className="label inline-flex min-h-12 items-center justify-center bg-gold px-6 text-noir transition-colors hover:bg-champagne">
+                Découvrir la collection
+              </Link>
+              <a href="#pieces" className="label inline-flex min-h-12 items-center justify-center border border-ivory/40 px-6 text-ivory transition-colors hover:border-champagne hover:text-champagne">
+                Voir les pièces
+              </a>
+              <button
+                type="button"
+                onClick={toggle}
+                className="label inline-flex h-12 min-w-12 items-center justify-center gap-2 self-start text-ivory/75 hover:text-champagne sm:self-auto"
+                aria-pressed={!playing}
+                aria-label={playing ? "Mettre le film en pause" : "Lire le film"}
+              >
+                <span aria-hidden="true" className="inline-block w-3 text-center">{playing ? "❙❙" : "▶"}</span>
+              </button>
+            </div>
           </div>
         </div>
 
         <div className="hero-handoff pointer-events-none absolute inset-0 grid place-items-center px-6 text-center opacity-0">
           <div>
-            <p className="label mb-5 text-gold">Chapitre 02</p>
+            <p className="label mb-5 text-gold">La boutique</p>
             <p className="display text-[clamp(2.6rem,7vw,6.5rem)] text-ivory">
               Entrer dans <em className="text-champagne">la maison</em>
             </p>

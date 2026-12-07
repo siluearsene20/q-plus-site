@@ -4,6 +4,7 @@ import "./globals.css";
 import { ScrollytellingProvider } from "@/components/experience/ScrollytellingProvider";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { OrderProvider } from "@/components/shop/Order";
 import { brand } from "@/lib/brand";
 
 const cormorant = Cormorant_Garamond({
@@ -41,9 +42,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Aller au contenu
         </a>
         <ScrollytellingProvider>
-          <Header />
-          <main id="contenu">{children}</main>
-          <Footer />
+          <OrderProvider>
+            <Header />
+            <main id="contenu">{children}</main>
+            <Footer />
+          </OrderProvider>
         </ScrollytellingProvider>
       </body>
     </html>

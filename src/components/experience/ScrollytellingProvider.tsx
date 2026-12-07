@@ -48,7 +48,7 @@ export function ScrollytellingProvider({ children }: { children: ReactNode }) {
     if (caps.mode === "pending" || caps.reducedMotion) return;
     // Défilement inertiel, synchronisé avec ScrollTrigger. Pas de hijacking :
     // la molette, le clavier et la barre de défilement gardent la main.
-    const lenis = new Lenis({ duration: 1.15, smoothWheel: true, touchMultiplier: 1.2 });
+    const lenis = new Lenis({ duration: 1.15, smoothWheel: true, touchMultiplier: 1.2, anchors: { offset: -64 } });
     lenis.on("scroll", ScrollTrigger.update);
     const raf = (time: number) => lenis.raf(time * 1000);
     gsap.ticker.add(raf);
